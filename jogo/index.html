@@ -236,6 +236,14 @@ button.rc:hover{transform:translateY(-5px) rotate(-.6deg)}.rc[data-on]{border-im
 
 .auT{margin:22px 0 4px;font-size:25px}.auL{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.auR{padding:10px 11px;background:#fff9ea;border:2.5px dashed var(--ink);border-radius:9px 12px 8px 11px}.auR.no{background:#f8d9d0}.auH{display:grid;grid-template-columns:54px minmax(0,1fr);gap:4px 11px;align-items:start}.auH>.pt{width:52px;border-width:2px}.auH b{font-weight:400;font-size:19px;line-height:1.1}.auH p{margin:4px 0 0;color:var(--mut);font-size:17px;line-height:1.22}.auH p .bad{font-size:17px}.auM{display:flex;align-items:center;gap:6px;font-size:17.500px;line-height:1.12;margin-top:3px}.auM svg{flex:none;width:34px;height:34px}.auH>.b2{grid-column:2;justify-self:start;margin-top:4px}.auE{margin-top:12px;padding-top:12px;border-top:1.500px dashed #b39b6c}.auE .row{margin-top:14px}.auS{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.auS .b2{flex:1 1 auto}.nm i{display:block;font-style:normal;font-size:13px;color:var(--mut)}.auC{margin-top:18px}.chip.off{background:#f8d9d0;color:#2a211a}
 
+
+/* aviso de como baixar o jogo (só na versão hospedada) */
+#dlg .bx:has(.ap){max-width:520px}.ap .rib{margin-top:-30px}
+.apH{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:16px 0 14px}.apH img{display:block;width:92px;height:92px;border:3px solid var(--ink);border-radius:20px 23px 19px 22px;transform:rotate(-4deg);box-shadow:3px 4px 0 #2a211a55}.apH p{margin:0;line-height:1.25}
+.apT{display:grid;grid-template-columns:1.25fr .9fr 1.1fr;gap:7px;margin-bottom:12px}.apT button{min-height:46px;padding:2px 4px;border:2.5px solid var(--ink);border-radius:9px 12px 8px 11px;background:#fff9ea;color:var(--ink);font-size:17px;line-height:1.05}.apT button[aria-pressed=true]{background:var(--gold)}
+.apP{list-style:none;margin:0;padding:0}.apP li{display:grid;grid-template-columns:50px minmax(0,1fr);gap:13px;align-items:center;padding:9px 0;border-bottom:2px dashed #b39b6c;font-size:19px;line-height:1.2}.apP li>.apic{width:50px;height:50px;padding:8px;background:#fff9ea;border:2.5px solid var(--ink);border-radius:11px 14px 10px 13px}.apP b{font-weight:400;color:#8f2f27;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}.apP small{display:block;margin-top:2px;font-size:16.5px;color:var(--mut)}.apP small .apic{display:inline-block;width:20px;height:20px;vertical-align:-5px}
+.apN{margin:9px 0 0}.ap .say{margin:14px 0}.ap .w{width:100%}.apF{display:flex;gap:12px;align-items:center;margin:0;padding:12px 14px;background:#e2efd0;border:2.5px solid var(--ink);border-radius:9px 12px 8px 11px;font-size:19px}.apF .apic{width:36px;height:36px;flex:none}
+.lk{display:flex;align-items:center;gap:9px;min-height:46px;margin-top:8px;padding:4px 6px;background:none;border:0;color:var(--bone);font-size:18px;text-align:left}.lk span{text-decoration:underline;text-underline-offset:4px}.lk .apic{width:28px;height:28px;color:var(--gold)}.lk:hover{color:#fff6e2}
 </style>
 </head>
 <body>
@@ -1163,20 +1171,68 @@ function start(d) {
   if (S.mode === 'player' && S.scr === 'game') S.scr = 'lobby';
   render(); initRoom();
 }
-// instalação e uso sem internet
-let pede = null;
-function instala() {
+// aviso de como baixar o jogo (instalar) e uso sem internet
+let pede = null, apOs = '';
+const AP_K = 'surto-app', NAV = navigator.userAgent;
+const apMem = v => { try { if (v === undefined) return JSON.parse(localStorage.getItem(AP_K) || '{}') || {}; localStorage.setItem(AP_K, JSON.stringify(v)); } catch (e) {} return {}; };
+const ehApp = () => matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
+const OS = /iPhone|iPad|iPod/.test(NAV) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(NAV) ? 'and' : 'pc';
+const DENTRO = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Line\//.test(NAV); // navegador embutido de rede social: não instala
+const apI = d => `<svg viewBox="0 0 32 32" class="apic" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I_SH = apI('<path d="M11 12.500 7.600 12.200C6.700 18 6.900 23 7.300 27.500L24.600 27.800C25.200 22 25.300 17 24.800 12.300L21 12.500M16.200 19.500C15.800 14 16 9 16.300 4.200M11.300 8.700 16.300 4 20.900 8.900"/>'),
+  I_V = apI('<g fill="currentColor"><circle cx="16" cy="7.200" r="1.700"/><circle cx="16.300" cy="16" r="1.700"/><circle cx="15.900" cy="24.800" r="1.700"/></g>'),
+  I_H = apI('<g fill="currentColor"><circle cx="7.200" cy="16.200" r="1.700"/><circle cx="16" cy="15.900" r="1.700"/><circle cx="24.800" cy="16.200" r="1.700"/></g>'),
+  I_AD = apI('<path d="M6.200 6.700C12 6 20 6.100 25.900 6.500 26.400 13 26.300 20 25.700 25.800 19 26.400 12 26.300 6.500 25.900 5.900 19 5.900 13 6.200 6.700ZM16.100 11.200 15.900 21M11.200 16.200 21 15.900"/>'),
+  I_OK = apI('<path d="M6.500 17.200C9 19.600 11 22 13 25 16.500 18 20.500 12 26 7"/>'),
+  I_PC = apI('<path d="M4.500 6.500C12 5.900 20 6 27.500 6.400 27.900 11 27.800 16 27.300 20.700 20 21.300 12 21.200 4.900 20.800 4.300 16 4.200 11 4.500 6.500ZM10.500 26.500 21.700 26.300M16 9.500V17M12.700 14 16 17.200 19.400 14"/>');
+const PASSOS = {
+  ios: [[I_SH, 'Toque em <b>Compartilhar</b>.', `Se o botão não aparecer, toque antes nos três pontinhos ${I_H}.`], [I_AD, 'Role a lista e escolha <b>Adicionar à Tela de Início</b>.', ''], [I_OK, 'Toque em <b>Adicionar</b>.', 'Se aparecer “Abrir como app web”, deixe ligado.']],
+  and: [[I_V, 'Abra o <b>menu</b> do navegador.', 'No Chrome, são os três pontinhos no alto da tela.'], [I_AD, 'Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.', ''], [I_OK, 'Confirme em <b>Instalar</b>.', '']],
+  pc: [[I_PC, 'No Chrome ou no Edge, clique no <b>ícone de instalar</b>, no fim da barra de endereço.', 'No Safari do Mac: menu Arquivo, “Adicionar ao Dock”.'], [I_OK, 'Confirme em <b>Instalar</b>.', 'O Firefox pode não oferecer essa opção.']]
+};
+function apCorpo() {
+  const os = apOs || OS, fora = DENTRO && os === OS && os !== 'pc', bot = pede && os === OS;
+  const p = fora ? [[I_H, 'Abra o <b>menu</b> desta janela.', 'Você está no navegador de uma rede social, que não consegue baixar o jogo.'], [I_PC, `Escolha <b>Abrir no ${os === 'ios' ? 'Safari' : 'Chrome'}</b> ou <b>Abrir no navegador</b>.`, 'Lá, este aviso mostra os passos seguintes.']] : PASSOS[os];
+  return `<div class="apT" role="group" aria-label="Seu aparelho">${[['ios', 'iPhone e iPad'], ['and', 'Android'], ['pc', 'Computador']].map(o => `<button data-ap="${o[0]}" aria-pressed="${o[0] === os}">${o[1]}</button>`).join('')}</div>
+  ${bot ? '<button class="go w" data-ap="ja">Baixar agora</button><p class="note apN">O navegador vai pedir sua confirmação.</p>' : `<ol class="apP">${p.map(x => `<li>${x[0]}<div>${x[1]}${x[2] ? `<small>${x[2]}</small>` : ''}</div></li>`).join('')}</ol>`}
+  ${os === 'ios' && !fora ? '<p class="note apN">Baixe antes de começar: a campanha iniciada no navegador pode não passar para o app.</p>' : ''}`;
+}
+function avisoApp() {
+  openDlg(`<div class="card ap" id="ap"><button class="x" data-do="close" aria-label="Fechar">×</button><h2 class="rib" style="--rc:#3f8c86">Baixe o jogo</h2>
+  <div class="apH"><img src="a/icone-192.png" width="96" height="96" alt="Ícone do jogo: um dado vermelho com um verme"><p>O jogo vira um ícone no seu aparelho e abre em tela cheia. É grátis e não precisa de loja de aplicativos.</p></div>
+  <div id="apC">${apCorpo()}</div>
+  <div class="say">${ART.dog()}<p>Com o jogo baixado, dá para jogar até sem internet, num aparelho só. Para jogar em sala, a rede ainda é necessária.</p></div>
+  <button class="b2 w" data-do="close">Agora não</button></div>`);
+}
+const apVe = () => document.getElementById('ap');
+function instala() { // botão fixo na página inicial, para abrir o aviso quando quiser
   let q = document.getElementById('inst'); const er_ = document.getElementById('errn'); if (!er_) return;
   if (!q) { q = document.createElement('div'); q.id = 'inst'; er_.after(q); }
-  const app_ = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  q.innerHTML = app_ || !('serviceWorker' in navigator) ? '' : pede ? '<button class="b2" id="binst">Instalar o jogo neste aparelho</button><p class="note">Instalado, ele abre até sem internet, no modo de um aparelho só.</p>' : ios ? '<p class="note">Para instalar no iPhone ou iPad: toque em Compartilhar e em “Adicionar à Tela de Início”. Assim ele abre até sem internet, no modo de um aparelho só.</p>' : '';
+  q.innerHTML = ehApp() || !('serviceWorker' in navigator) ? '' : `<button class="lk" data-ap="abre">${I_PC}<span>Baixar o jogo neste aparelho</span></button>`;
 }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); pede = e; if (S.scr === 'home') instala(); });
-addEventListener('appinstalled', () => { pede = null; if (S.scr === 'home') instala(); });
-document.addEventListener('click', async e => { if (e.target.id !== 'binst' || !pede) return; const p = pede; pede = null; p.prompt(); try { await p.userChoice; } catch (x) {} instala(); });
+// abre sozinho na página inicial: no máximo três vezes, com uma semana de intervalo, e nunca por cima de quem já está digitando ou jogando
+let apMexeu = false;
+document.addEventListener('focusin', e => { if (/^(INPUT|SELECT)$/.test(e.target.tagName)) apMexeu = true; });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#hbtn')) apMexeu = true; }, true);
+function apSozinho() {
+  const m = apMem(); if (ehApp() || !('serviceWorker' in navigator) || m.ok || (m.n || 0) >= 3 || Date.now() - (m.t || 0) < 6048e5) return;
+  if (S.scr !== 'home' || apMexeu || S.code || !$('#dlg').hidden || document.querySelector('#bk:not([hidden]),#rk:not([hidden])') || document.hidden) return;
+  apMem({ ...m, n: (m.n || 0) + 1, t: Date.now(), a: m }); avisoApp();
+}
+setTimeout(apSozinho, 3500);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pede = e; if (apVe()) document.getElementById('apC').innerHTML = apCorpo(); });
+addEventListener('appinstalled', () => { pede = null; apMem({ ...apMem(), ok: 1 }); if (S.scr === 'home') instala(); if (apVe()) document.getElementById('apC').innerHTML = `<p class="apF">${I_OK}<span>Pronto! Procure o dado vermelho entre os seus aplicativos.</span></p>`; });
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-ap]'); if (!b) return; const k = b.dataset.ap;
+  if (k === 'abre') { apOs = ''; avisoApp(); return; }
+  if (k !== 'ja') { apOs = k; document.getElementById('apC').innerHTML = apCorpo(); const f = document.querySelector(`#apC [data-ap="${k}"]`); if (f) f.focus({ preventScroll: true }); return; }
+  if (!pede) return; const p = pede; pede = null; b.disabled = true; let r = null;
+  try { p.prompt(); r = await p.userChoice; } catch (x) {}
+  if (apVe() && !apMem().ok) document.getElementById('apC').innerHTML = r && r.outcome === 'accepted' ? '<p class="apF"><span>Baixando… O ícone aparece em instantes.</span></p>' : apCorpo();
+});
 addEventListener('online', () => { if (S.rs === 'no' && S.scr === 'home') { S.rs = 'wait'; render(); initRoom(); } });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(g => { // versão nova só entra na página inicial, nunca no meio da partida
-  const pronta = () => { if (g.waiting && navigator.serviceWorker.controller && S.scr === 'home' && !S.name) { navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); g.waiting.postMessage('troca'); } };
+  const pronta = () => { if (g.waiting && navigator.serviceWorker.controller && S.scr === 'home' && !S.name) { navigator.serviceWorker.addEventListener('controllerchange', () => { if (apVe() && apMem().a) apMem(apMem().a); location.reload(); }, { once: true }); g.waiting.postMessage('troca'); } };
   pronta(); g.addEventListener('updatefound', () => { const n = g.installing; if (n) n.addEventListener('statechange', () => { if (n.state === 'installed') pronta(); }); });
 }).catch(() => {});
 start({});
