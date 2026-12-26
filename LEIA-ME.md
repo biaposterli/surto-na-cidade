@@ -15,11 +15,15 @@ O aparelho do anfitrião é o centro da sala. Deixe-o ligado, na tomada se poss�
 O plano gratuito basta para uso em aula, e o jogo não "dorme".
 
 1. Crie uma conta gratuita em cloudflare.com.
-2. Coloque o **conteúdo** desta pasta num repositório do GitHub, com o `wrangler.jsonc` na raiz.
-3. No painel do Cloudflare, abra **Workers & Pages**, toque em **Create application** e escolha **GitHub**.
-4. Escolha o repositório. O nome do projeto precisa ser `surto-na-cidade`, igual ao que está no `wrangler.jsonc`.
+2. No painel, abra **Workers & Pages**, toque em **Create application** e escolha **GitHub**.
+3. Escolha este repositório. O `wrangler.jsonc` precisa estar na raiz dele.
+4. O nome do projeto precisa ser `surto-na-cidade`, igual ao que está no `wrangler.jsonc`.
 5. Deixe o comando de construção (*build*) vazio e o de publicação (*deploy*) como `npx wrangler deploy`.
 6. Toque em **Save and Deploy**. O endereço termina em `workers.dev`.
+
+Depois disso, cada mudança enviada ao GitHub atualiza o jogo sozinha.
+
+**Atenção:** o projeto precisa ser do tipo **Worker**. Se o endereço terminar em `pages.dev`, ele foi criado no Pages: o jogo abre num aparelho só, mas as salas não funcionam.
 
 Sem GitHub, dá para fazer pelo terminal, nesta pasta: `npx wrangler deploy`. Ele pede para entrar na sua conta do Cloudflare e precisa do Node.js 22 ou mais novo.
 
