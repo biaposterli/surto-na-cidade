@@ -148,7 +148,8 @@ button.rc:hover{transform:translateY(-5px) rotate(-.6deg)}.rc[data-on]{border-im
 .stage{position:relative;border:14px solid transparent;border-image:var(--fk) 48 fill/20px/5px round;filter:drop-shadow(0 6px 0 #17181a)}
 #mapb .stage{margin-bottom:26px}
 .sv{position:relative;overflow:hidden;border:2.5px solid var(--ink);background:#58808c}
-.sv>svg{width:100%;height:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.sv>svg.drag{cursor:grabbing}#city{max-height:74vh}
+.sv>svg{width:100%;height:auto;touch-action:pan-x pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.sv>svg.drag{cursor:grabbing}#city{max-height:74vh}.sv.on>svg{touch-action:none}.sv.on{outline:4px solid var(--gold)}
+.tool .mvb{display:none;width:auto;padding:0 13px;font:18px var(--bd);white-space:nowrap}.tool .mvb[aria-pressed=true]{background:var(--gold)}@media (any-pointer:coarse){.tool .mvb{display:grid}}
 .sv::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 50px #3b260f8c}
 .tool{position:absolute;top:8px;left:8px;display:grid;gap:6px;z-index:2}
 .tool button,.lay button{width:44px;height:44px;background:var(--pa);border:2.5px solid var(--ink);border-radius:8px 11px 7px 10px;color:var(--ink);font:800 26px/1 var(--tl);display:grid;place-items:center;padding:0}.tool svg{width:20px;height:20px}
@@ -223,7 +224,7 @@ button.rc:hover{transform:translateY(-5px) rotate(-.6deg)}.rc[data-on]{border-im
 .rib{font-size:24px;padding-inline:26px}.md{width:74px;height:74px}.md .pic{width:52px;height:52px}.evb h3{font-size:27px}
 .roles{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8px}.rc h3{font-size:22px}
 .bn{font-size:40px;stroke-width:8px}.bs{font-size:27px}.card,.ev{border-width:13px}
-.cr li{grid-template-columns:46px minmax(0,1fr) 50px;gap:9px}.cr .pt{width:46px}.cr .die{width:50px;height:50px}.seal{width:46px;height:46px;font-size:13px}.new{grid-template-columns:104px minmax(0,1fr);gap:10px}.new .cre{width:104px;height:104px}.new h3{font-size:30px}.big{font-size:88px}.lay button{padding:0 10px;font-size:17px}.hint{left:auto;right:8px;bottom:6px;transform:none;height:44px;display:grid;align-items:center;width:calc(100% - 172px);max-width:none;background:none;border:0;padding:0;color:var(--bone)}.tool{position:static;display:flex;padding:6px;background:#3a3026}.exs{grid-template-columns:repeat(4,minmax(0,1fr))}.pin text{font-size:24px}.rl{font-size:19px}.crew{height:auto;margin:12px 0 0}.crew svg{width:17%;margin-right:-3%}.crew .dog{width:12%}}
+.cr li{grid-template-columns:46px minmax(0,1fr) 50px;gap:9px}.cr .pt{width:46px}.cr .die{width:50px;height:50px}.seal{width:46px;height:46px;font-size:13px}.new{grid-template-columns:104px minmax(0,1fr);gap:10px}.new .cre{width:104px;height:104px}.new h3{font-size:30px}.big{font-size:88px}.lay button{padding:0 10px;font-size:17px}.hint{left:8px;top:8px;bottom:auto;transform:none;max-width:142px;font-size:16px}.tool .mvb{margin-left:auto}.tool{position:static;display:flex;padding:6px;background:#3a3026}.exs{grid-template-columns:repeat(4,minmax(0,1fr))}.pin text{font-size:24px}.rl{font-size:19px}.crew{height:auto;margin:12px 0 0}.crew svg{width:17%;margin-right:-3%}.crew .dog{width:12%}}
 @media(max-width:600px){.top .in:has(.chip) .lg b{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -377,12 +378,23 @@ class PZ {
   constructor(svg, base, o) {
     this.s = svg; this.b = base; this.v = { ...base }; this.o = o || {}; this.p = new Map(); this.af = 0; this.st = null;
     this.apply();
+    this.on = false; this.bx = svg.closest('.sv');
     svg.addEventListener('pointerdown', e => this.down(e));
     svg.addEventListener('pointermove', e => this.move(e));
     svg.addEventListener('pointerup', e => this.up(e));
     svg.addEventListener('pointercancel', e => this.up(e, 1));
-    svg.addEventListener('wheel', e => { e.preventDefault(); const q = this.pt(e); this.zoomAt(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .004), q.x, q.y); }, { passive: false });
-    svg.addEventListener('dblclick', e => { e.preventDefault(); const q = this.pt(e); const v = this.v; this.to({ x: q.x - v.w / 4, y: q.y - v.h / 4, w: v.w / 2, h: v.h / 2 }, 400); });
+    svg.addEventListener('wheel', e => { if (!this.on) return; e.preventDefault(); const q = this.pt(e); this.zoomAt(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .004), q.x, q.y); }, { passive: false });
+    svg.addEventListener('dblclick', e => { if (!this.on) return; e.preventDefault(); const q = this.pt(e); const v = this.v; this.to({ x: q.x - v.w / 4, y: q.y - v.h / 4, w: v.w / 2, h: v.h / 2 }, 400); });
+  }
+  // o mapa só prende o gesto depois de ativado; até lá, o dedo desliza a página e a roda do mouse também
+  set(on) {
+    if (!this.bx || this.on === on) return; this.on = on; this.bx.classList.toggle('on', on);
+    const b = this.bx.querySelector('[data-z=mv]'); if (b) { b.setAttribute('aria-pressed', on); b.textContent = on ? 'Soltar mapa' : 'Explorar mapa'; }
+    if (!on) { this.off && this.off(); this.off = null; return; }
+    const fora = e => { if (!this.bx.contains(e.target)) this.set(false); }, esc = e => { if (e.key === 'Escape') this.set(false); }, sai = e => { if (e.pointerType === 'mouse') this.set(false); };
+    const io = new IntersectionObserver(q => { if (!q[q.length - 1].isIntersecting) this.set(false); }); io.observe(this.bx);
+    document.addEventListener('pointerdown', fora, true); document.addEventListener('keydown', esc); this.bx.addEventListener('pointerleave', sai);
+    this.off = () => { io.disconnect(); document.removeEventListener('pointerdown', fora, true); document.removeEventListener('keydown', esc); this.bx.removeEventListener('pointerleave', sai); };
   }
   scale() { const r = this.s.getBoundingClientRect(); return { r, k: Math.min(r.width / this.v.w, r.height / this.v.h) }; }
   pt(e) { const { r, k } = this.scale(), v = this.v; return { x: v.x + (e.clientX - r.left - (r.width - v.w * k) / 2) / k, y: v.y + (e.clientY - r.top - (r.height - v.h * k) / 2) / k }; }
@@ -401,6 +413,8 @@ class PZ {
   }
   down(e) {
     if (e.button > 0) return;
+    if (e.pointerType === 'mouse') this.set(true);
+    if (!this.on) { this.tp = this.tp && this.tp.id !== e.pointerId ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.target }; return; } // solto: só conta o toque parado
     cancelAnimationFrame(this.af);
     try { this.s.setPointerCapture(e.pointerId); } catch (_) {}
     this.p.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -421,6 +435,7 @@ class PZ {
     }
   }
   up(e, cancel) {
+    const q = this.tp; if (q && q.id === e.pointerId) { this.tp = null; if (!cancel && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 10) { if (this.o.wake && this.o.wake(q.t)) this.set(true); if (this.o.tap) this.o.tap(q.t); } return; }
     if (!this.p.has(e.pointerId)) return;
     this.p.delete(e.pointerId); this.s.classList.remove('drag');
     if (this.p.size === 0) { if (!cancel && this.st && !this.st.m && this.o.tap) this.o.tap(this.st.t); this.st = null; }
@@ -444,7 +459,7 @@ class PZ {
   reset(ms) { return this.to({ ...this.b }, ms); }
 }
 
-const TOOL = `<div class="tool"><button data-z="in" aria-label="Aproximar">+</button><button data-z="out" aria-label="Afastar">−</button><button data-z="all" aria-label="Ver tudo"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>`;
+const TOOL = `<div class="tool"><button data-z="in" aria-label="Aproximar">+</button><button data-z="out" aria-label="Afastar">−</button><button data-z="all" aria-label="Ver tudo"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button data-z="mv" class="mvb" aria-pressed="false">Explorar mapa</button></div>`;
 
 // ---------- mapa do país imaginário ----------
 function riverSVG(pts, w0, w1, col) {
@@ -875,7 +890,7 @@ function scnNow() { const P = curP(); return (P && P.ci) || (S.G && S.G.ci) || S
 function homeSkeleton() {
   const st = (p, t, d) => `<div>${p}<span><b>${t}</b>${d}</span></div>`;
   return `<section class="hero"><div class="cv"><h1><span>Surto</span><span>na Cidade</span></h1><img src="a/capa.webp" width="1700" height="718" alt="Seis personagens e um cão caramelo diante de uma cidade cercada por um verme gigante, uma Giardia que flutua e uma lua que é um oocisto"></div><div class="ht"><p class="lede">Eles são microscópicos, antigos e estão por toda parte. Reúna seis personagens, escolha uma cidade de Ilunara e atravesse um ano inteiro de campanha contra os parasitos intestinais.</p></div>
-  <div class="hstage"><div class="stage"><div class="sv">${brazilSVG()}${TOOL}<div class="hint" id="brhint">Toque numa cidade para começar</div></div><div class="lgd"><span>${esc(WD.name)}, país imaginário. Arraste e aproxime para explorar.</span></div></div></div>
+  <div class="hstage"><div class="stage"><div class="sv">${brazilSVG()}${TOOL}<div class="hint" id="brhint">Toque numa cidade para começar</div></div><div class="lgd"><span>${esc(WD.name)}, país imaginário. Para arrastar e aproximar, toque no mapa.</span></div></div></div>
   <div class="hcol"><div id="scard"></div>
   <label class="fld">Seu nome<input type="text" id="nm" maxlength="24" autocomplete="nickname" value="${esc(S.name)}" placeholder="Como a equipe vai te chamar"></label>
   <div class="btns" id="hbtn"></div><p class="note" id="rsn"></p><p class="note err" id="errn"></p></div></section>
@@ -924,12 +939,12 @@ function mount(key) {
   brPZ = cityPZ = null;
   if (key === 'home') {
     app.innerHTML = homeSkeleton();
-    brPZ = new PZ($('#br'), { x: -20, y: -46, w: 716, h: 716 }, { max: 8, tap: brTap });
+    brPZ = new PZ($('#br'), { x: -20, y: -46, w: 716, h: 716 }, { max: 8, tap: brTap, wake: t => !(t.closest && t.closest('.pin')) });
     paintBR();
   } else if (key === 'lobby') app.innerHTML = '<div id="lob"></div>';
   else {
     app.innerHTML = gameSkeleton();
-    { const vb = CT(scnNow()).vb; cityPZ = new PZ($('#city'), { x: 0, y: 0, w: vb[0], h: vb[1] }, { max: 9, tap: cityTap }); }
+    { const vb = CT(scnNow()).vb; cityPZ = new PZ($('#city'), { x: 0, y: 0, w: vb[0], h: vb[1] }, { max: 9, tap: cityTap, wake: t => !(t.closest && t.closest('[data-b]')) }); }
     lastT = null; lastSc = null; lastLog = '';
     setTimeout(() => { const s = $('#cst'); if (s) s.classList.remove('intro'); }, 1500);
   }
@@ -1134,7 +1149,7 @@ document.addEventListener('click', e => {
   const an = t.closest('a[href^="#m-"]'); if (an) { e.preventDefault(); const q = document.querySelector(an.getAttribute('href')); if (q) q.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth' }); return; }
   const tl = t.closest('[data-tal]'); if (tl) { chooseTal(tl.dataset.tal); return; }
   const z = t.closest('[data-z]');
-  if (z) { const pz = S.scr === 'home' ? brPZ : cityPZ; if (pz) z.dataset.z === 'in' ? pz.by(.6) : z.dataset.z === 'out' ? pz.by(1.6) : pz.reset(600); return; }
+  if (z) { const pz = S.scr === 'home' ? brPZ : cityPZ; if (!pz) return; if (z.dataset.z === 'mv') { pz.set(!pz.on); return; } if (z.dataset.z === 'in') pz.set(true); z.dataset.z === 'in' ? pz.by(.6) : z.dataset.z === 'out' ? pz.by(1.6) : pz.reset(600); return; }
   const l = t.closest('[data-l]'); if (l) { S.layer = l.dataset.l; paintCity(curP()); return; }
   const d = t.closest('[data-do]'); if (d && !d.disabled) { act(d.dataset.do); return; }
   const ed = t.closest('[data-ed]'); if (ed) { // trocar a jogada de um personagem conduzido pelo jogo
