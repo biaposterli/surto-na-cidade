@@ -27,10 +27,10 @@ window.SALAS = (() => {
       const lim = setTimeout(() => { if (!abriu) { try { w.close(); } catch (e) {} } }, 5000);
       w.onopen = () => { abriu = true; clearTimeout(lim); if (w === ws) sobe(); };
       w.onmessage = e => { pong = now(); if (e.data === 'pong') return; const m = le(e.data); if (m && w === ws) on.msg(m); };
-      w.onclose = () => { clearTimeout(lim); if (w !== ws || fim) return; cai(); if (!abriu && ++tries >= 3 && navigator.onLine) testa(); else T = setTimeout(abre, Math.min(8000, 700 * 1.7 ** tries) + Math.random() * 400); };
+      w.onclose = () => { clearTimeout(lim); if (w !== ws || fim) return; cai(); if (!abriu && ++tries >= 2 && navigator.onLine) testa(); else T = setTimeout(abre, Math.min(8000, 700 * 1.7 ** tries) + Math.random() * 400); };
       ritmo();
     }
-    async function testa() { try { const r = await fetch(base + url + 'ok', { cache: 'no-store' }); if (r.ok) semWS = true; } catch (e) {} if (!fim) T = setTimeout(abre, 1500); } // o servidor responde, mas o WebSocket não passa
+    async function testa() { try { const r = await fetch(base + url + 'ok', { cache: 'no-store' }); if (r.ok) semWS = true; } catch (e) {} if (!fim) T = setTimeout(abre, semWS ? 50 : 1500); } // o servidor responde, mas o WebSocket não passa
     function ritmo() { clearInterval(P); P = setInterval(() => { if (ws && ws.readyState === 1) { if (now() - pong > bate * 2 + 6000) { ws.close(); const w = ws; setTimeout(() => { if (w === ws && w.readyState === 2) { ws = null; cai(); abre(); } }, 2500); } else ws.send('ping'); } }, bate); }
     async function consulta() {
       if (fim || ocup) return; ocup = true; clearTimeout(H); const m = up ? fila.splice(0, 15) : [];
@@ -51,7 +51,7 @@ window.SALAS = (() => {
     };
   }
   // espera o aparelho descobrir os próprios caminhos de rede, sem deixar isso atrasar a entrada
-  const caminhos = pc => new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); let n = 0; const f = () => { clearInterval(t); r(); }, t = setInterval(() => { n++; const tem = /a=candidate/.test(pc.localDescription && pc.localDescription.sdp || ''); if ((n >= 15 && tem) || n >= 40) f(); }, 100); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') f(); }); });
+  const caminhos = pc => new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); const t0 = now(); const f = () => { clearInterval(t); r(); }, t = setInterval(() => { const n = now() - t0; const tem = /a=candidate/.test(pc.localDescription && pc.localDescription.sdp || ''); if ((n >= 1500 && tem) || n >= 4000) f(); }, 100); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') f(); }); });
 
   async function join(sala) {
     const me = { id: hex(8), chave: hex(16) };
@@ -59,8 +59,8 @@ window.SALAS = (() => {
     // anfitrião
     const G = new Map(); let srv = [], ocupada = 0;
     // jogador
-    let modo = 'nada', host = null, dir = null, tent = 0, rel = 0;
-    const estado = v => { if (v !== vivo) { vivo = v; if (st) st(v); } };
+    let modo = 'nada', host = null, dir = null, tent = 0, rel = 0; const ini = now();
+    const estado = v => { if (!v && vivo === null && now() - ini < 8000) return; if (v !== vivo) { vivo = v; if (st) st(v); } };
     const novo = l => { const j = J(l); if (j === ult) return; ult = j; L = l; if (cb) cb({ peers: L }); };
     const fala = (ch, m) => { try { if (ch.readyState === 'open') ch.send(typeof m === 'string' ? m : J(m)); } catch (e) {} };
     const fecha = d => { if (!d) return; d.off = true; try { d.pc.close(); } catch (e) {} };
@@ -96,10 +96,10 @@ window.SALAS = (() => {
       d.ch.onclose = () => { if (vale() && modo === 'dir') queda(); };
       pc.onconnectionstatechange = () => { if (vale() && pc.connectionState === 'failed') modo === 'dir' ? queda() : pelo(); };
       try { await pc.setLocalDescription(await pc.createOffer()); await caminhos(pc); if (vale() && lig) lig.send({ k: 's', para: h, s: pc.localDescription.sdp, n }); } catch (e) { if (vale()) pelo(); return; }
-      rel = setTimeout(() => { if (vale() && modo !== 'dir') pelo(); }, 7000);
+      rel = setTimeout(() => { if (vale() && modo !== 'dir') pelo(); }, 15000);
     }
     function pelo() { // a ligação direta não passou: segue pelo servidor
-      fecha(dir); dir = null; clearTimeout(rel); modo = 'srv'; if (lig) { lig.ritmo(8000); lig.send({ k: 'e', p: pres }); }
+      fecha(dir); dir = null; clearTimeout(rel); if (modo === 'dir') return queda(); modo = 'srv';
     }
     function queda() { fecha(dir); dir = null; clearTimeout(rel); if (modo !== 'nada') estado(false); modo = 'nada'; host = null; if (on && !lig) abre(); }
 
@@ -107,7 +107,7 @@ window.SALAS = (() => {
       lig = ligacao(sala, me, {
         up: () => {
           if (papel === 'h') { lig0().send({ k: 'oi', r: 'h' }); estado(true); if (srv.length) espalha(); }
-          else { lig0().send({ k: 'oi', r: 'p', m: modo }); if (modo === 'srv') { lig0().send({ k: 'e', p: pres }); estado(true); } }
+          else if (modo !== 'dir') { modo = 'srv'; lig0().ritmo && lig0().ritmo(8000); lig0().send({ k: 'oi', r: 'p', m: 'srv' }); lig0().send({ k: 'e', p: pres }); estado(true); } // entra já pelo servidor; a ligação direta assume quando abrir
         },
         down: () => { if (papel === 'h') estado(dirs().length > 0); else if (modo !== 'dir') estado(false); },
         msg: m => {
@@ -135,7 +135,7 @@ window.SALAS = (() => {
     const acorda = async () => { if (document.hidden || !on) return; if (papel === 'p' && modo === 'dir' && dir && now() - dir.t > 12000) queda(); if (lig) lig.cutuca(); try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) {} };
     const tchau = () => { const m = { k: 'tchau' }; if (papel === 'h') for (const d of G.values()) { if (d.ch) fala(d.ch, m); } else if (dir) fala(dir.ch, m); if (lig) lig.adeus(); };
     const volta = e => { if (e.persisted && on) { G.forEach(fecha); G.clear(); modo = 'nada'; host = null; lig = null; abre(); } };
-    function inicia() { on = true; T = setInterval(pulso, 5000); document.addEventListener('visibilitychange', acorda); addEventListener('online', acorda); addEventListener('pagehide', tchau); addEventListener('pageshow', volta); abre(); acorda(); }
+    function inicia() { on = true; T = setInterval(pulso, 5000); setTimeout(() => { if (on && vivo === null) estado(false); }, 8500); document.addEventListener('visibilitychange', acorda); addEventListener('online', acorda); addEventListener('pagehide', tchau); addEventListener('pageshow', volta); abre(); acorda(); }
     return {
       peers: () => L,
       onPeers: (f, err) => { cb = f; bad = err || null; if (L.length) f({ peers: L }); },
