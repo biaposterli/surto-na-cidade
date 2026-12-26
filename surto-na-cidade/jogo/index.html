@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surto na Cidade</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="a/icone-192.png"><link rel="apple-touch-icon" href="a/icone-180.png"><meta name="theme-color" content="#202225"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Surto">
+<meta name="description" content="RPG cooperativo de parasitologia e vigilância em saúde para graduação. A turma escolhe uma cidade num mapa de fantasia, comanda seis personagens por um ano, rola um d20 e revela um bestiário de parasitos. Tem rodas de conversa jogáveis de educação em saúde, com moradores, confiança e multiplicadores, e sete exames na bancada, do preparo ao laudo. Joga-se num só aparelho ou em sala com código pelo celular. Visual de pergaminho desenhado à mão.">
+<style>
+@font-face{font-family:'Patrick Hand';src:url(a/patrick.woff2) format('woff2');font-display:swap}@font-face{font-family:'Grenze Gotisch';font-weight:800;src:url(a/grenze.woff2) format('woff2');font-display:swap}
+:root{color-scheme:light;--ink:#2a211a;--mut:#665642;--pa:#ecdfc2;--pa2:#f8efd9;--dk:#2a2b2e;--bone:#efe3c8;--red:#b5443a;--gold:#e2b33f;--teal:#3f8c86;--tl:"Grenze Gotisch","Kalam",Georgia,serif;--bd:"Patrick Hand","Kalam",system-ui,sans-serif;--e:cubic-bezier(.2,.8,.2,1);
+--fp:url("a/fp.webp");--fg:url("a/fg.webp");--fr:url("a/fr.webp");--fk:url("a/fk.webp");--fy:url("a/fy.webp");--wa:url("a/wash.webp");--pp:url("a/pp.webp") 0 0/430px padding-box;--py:url("a/py.webp") 0 0/300px padding-box}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;color:var(--bone);background:#34363a;background-image:radial-gradient(90% 700px at 50% 0,#5a5c6066,transparent),url("a/fundo.webp");background-size:auto,560px;font:18px/1.4 var(--bd);overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--tl);font-weight:800;line-height:1;margin:0 0 .3em;text-wrap:balance}
+p{margin:0 0 .6em}button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+svg{display:block}.pic,.ico,.die,.cre,.hero-p,.dog{flex:none}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{0%{opacity:0;transform:scale(.4) rotate(-14deg)}65%{transform:scale(1.12) rotate(3deg)}}
+/* barras de rolagem: um verme anelado na trilha escura */
+::-webkit-scrollbar{width:18px;height:18px}::-webkit-scrollbar-button{display:none;width:0;height:0}::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-track{background:#1d1e20;border:3px solid #131415;border-radius:99px}
+::-webkit-scrollbar-thumb{min-width:64px;min-height:64px;border:2.5px solid #2a211a;border-radius:99px;background:repeating-linear-gradient(90deg,#a8634d 0 1.5px,transparent 1.5px 7px),linear-gradient(#f6d5c4,#e9b7a0 50%,#c58770)}
+::-webkit-scrollbar-thumb:vertical{background:repeating-linear-gradient(#a8634d 0 1.5px,transparent 1.5px 7px),linear-gradient(90deg,#f6d5c4,#e9b7a0 50%,#c58770)}
+::-webkit-scrollbar-thumb:hover{filter:none;border-color:#e2b33f}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-color:#e9b7a0 #1d1e20}}
+/* topo */
+.top{position:sticky;top:0;z-index:20;background:#232427;border-bottom:3px solid #131415}
+.top .in{max-width:1300px;margin:auto;padding:7px 16px;display:flex;align-items:center;gap:10px}
+.lg{display:flex;align-items:center;gap:9px;background:none;border:0;padding:0;min-height:44px;color:var(--bone);font:800 25px/1 var(--tl);white-space:nowrap}
+.lg svg{width:36px;height:36px}
+#hc{margin-left:auto;display:flex;gap:7px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:18px;color:var(--bone);white-space:nowrap}
+.tbn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:2px 12px;background:#3a3c40;border:2px solid #131415;border-radius:9px 12px 8px 11px;color:var(--bone);font-size:17px}
+.tbn:hover{background:#4a4c51}.tbn b{color:var(--gold);font-weight:400}
+/* molduras */
+.card,.ev,.hud{position:relative;border:16px solid transparent;border-image:var(--fp) 48/20px/3px round;color:var(--ink);filter:drop-shadow(0 5px 0 #17181a);background:var(--pp)}
+.card,.ev{margin-bottom:20px;padding:4px 4px 6px}
+.anim{animation:up .5s var(--e) backwards}
+.rib{position:relative;z-index:0;width:fit-content;max-width:calc(100% + 20px);margin:-32px auto 12px;padding:8px 34px 10px;color:#fff6e2;font:800 27px/1 var(--tl);text-align:center;display:flex;gap:9px;align-items:center;justify-content:center}
+.rib::before,.rib::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);clip-path:polygon(0 0,100% 4%,calc(100% - 14px) 52%,100% 100%,0 96%,14px 48%)}
+.rib::after{inset:3px 6px;background:var(--wa) center/260px,linear-gradient(#ffffff2e,transparent 45%,#0002),var(--rc,var(--red))}
+#evt .rib,#side .rib,#bp .rib,#log .rib,#lob .rib,#wide .rib{margin-top:-30px}
+.go,.b2{border:14px solid transparent;border-image:var(--fg) 48 fill/17px round;background:none;min-height:56px;padding:0 10px;color:#fff6e2;font:800 24px/1.05 var(--tl);filter:drop-shadow(0 4px 0 #17181a);transition:transform .15s,filter .15s}
+.b2{border-image-source:var(--fy);color:var(--ink);font-size:21px;min-height:50px}
+.go:hover:not(:disabled),.b2:hover:not(:disabled){transform:translateY(-2px) rotate(-.3deg);filter:drop-shadow(0 6px 0 #17181a) brightness(1.06)}
+.go:active:not(:disabled),.b2:active:not(:disabled){transform:translateY(3px);filter:drop-shadow(0 1px 0 #17181a)}
+.go:disabled,.b2:disabled{opacity:.45;cursor:not-allowed}
+.go.w{width:100%;margin-top:14px}
+input[type=text],select{width:100%;min-height:46px;padding:6px 12px;background:#fff9ea;color:var(--ink);border:2.5px solid var(--ink);border-radius:8px 11px 7px 10px;font-size:18px}
+.mut{color:var(--mut)}main>section .mut,.hero .mut{color:#cfc3a8}
+.note{font-size:16px;color:var(--mut);margin:10px 0 0}.err{color:var(--red)}.hero .note{color:#cfc3a8}.hero .err{color:#ffb3a5}
+main{max-width:1300px;margin:auto;padding:20px 16px 60px}
+main.fade{animation:fd .5s}@keyframes fd{from{opacity:0}}
+/* início */
+.hero{display:grid;grid-template:"v v" auto "t m" auto "c m" 1fr/minmax(0,.85fr) minmax(0,1.15fr);gap:0 30px}
+.cv{grid-area:v;position:relative;margin-bottom:26px;border:16px solid transparent;border-image:var(--fk) 48 fill/20px/5px round;filter:drop-shadow(0 7px 0 #17181a)}.cv img{display:block;width:100%;height:auto;aspect-ratio:1800/760}.cv::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 46px #2a141066;pointer-events:none}.cv h1{position:absolute;left:3.6%;top:7.5%;z-index:1;margin:0}
+.ht{grid-area:t}.hcol{grid-area:c}.hstage{grid-area:m}
+.hero h1{font-size:clamp(58px,8.5vw,110px);line-height:.78;color:#fbf0d3;text-shadow:0 2px 0 #2a1d14,2px 0 0 #2a1d14,-2px 0 0 #2a1d14,0 -2px 0 #2a1d14,0 6px 0 #2a1d14,0 9px 12px #0006}
+.hero h1 span{display:block}.hero h1 span+span{padding-left:.55em;color:#f3b04e}
+.lede{font-size:20px;max-width:33em}
+.sc .k{color:var(--red);font-size:16px;margin:0}.sc h3{font-size:34px}.sc p{margin:0 0 .3em}.sc .hi{color:#2f6b67}
+.fld{display:grid;gap:3px;margin-bottom:12px}
+.btns{display:grid;gap:10px}.join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+main>section{margin-top:44px}main>.hero{margin-top:14px}main>section>h2{font-size:clamp(34px,5vw,48px);color:#f6e9c9}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px 28px}
+.steps div{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}.steps .pic,.steps .die{width:62px;height:62px}
+.steps .pic{background:var(--pa);border-radius:50%;padding:8px;border:3px solid var(--ink)}
+.steps b{display:block;font:800 24px/1 var(--tl);color:#f6e9c9;margin-bottom:3px}
+/* personagens */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr));gap:18px 14px}
+.rc{position:relative;display:block;width:100%;padding:0;border:14px solid transparent;border-image:var(--fp) 48/18px/2px round;color:var(--ink);text-align:center;filter:drop-shadow(0 5px 0 #17181a);transition:transform .2s var(--e);background:var(--pp)}
+.pt{display:block;position:relative;background:var(--wa) center/cover,radial-gradient(circle at 42% 32%,#fff6,transparent 62%),var(--rc);border:3px solid var(--ink);border-radius:46% 46% 10px 10px/38% 38% 8px 8px;overflow:hidden;aspect-ratio:1/1}
+.pt svg{width:100%;height:auto;position:absolute;left:0;bottom:-2px}
+.rc .pt{width:min(100%,168px);margin:0 auto 9px}
+.rc h3{font-size:25px;margin:0}.rc .se{display:block;font-size:16px;color:var(--mut);line-height:1.1;margin:3px 0 6px}.rc p{font-size:17px;line-height:1.25;margin:0}
+button.rc:hover{transform:translateY(-5px) rotate(-.6deg)}.rc[data-on]{border-image-source:var(--fy);background:var(--py)}
+.rc .tk{display:block;margin-top:6px;color:#2f6b67}
+/* bestiário */
+.bst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:22px 18px}
+.be{border:16px solid transparent;border-image:var(--fp) 48/20px/3px round;color:var(--ink);filter:drop-shadow(0 5px 0 #17181a);display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 14px;align-content:start;background:var(--pp)}
+.be .cre{width:118px;height:118px}
+.be h3{font-size:28px;margin:4px 0 0}.be .sci{font-style:italic;color:var(--red);font-size:18px;margin:0 0 4px}
+.be dl{grid-column:1/3;margin:0;font-size:17px;line-height:1.25}.be dl div{display:grid;grid-template-columns:6.2em 1fr;gap:8px;padding:5px 0;border-top:1.5px dashed #b39b6c}
+.be dt{color:var(--mut)}.be dd{margin:0}.be .first{align-self:center}
+.bst .be:last-child{grid-column:1/-1}.bst .be:last-child dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 26px}.be.lk .cre{filter:brightness(0) opacity(.75)}.be .wh{font-size:17px;margin:2px 0 0}
+.refs{font-size:16px;color:#cfc3a8;padding-left:22px}.refs a{color:var(--gold)}
+/* jogo */
+.g{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:22px;align-items:start}
+#mt{grid-column:1/3}
+.hud{display:grid;grid-template-columns:minmax(230px,.75fr) auto minmax(0,2fr);gap:6px 22px;align-items:center;border-width:13px;margin-bottom:6px}
+.hpw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:center}
+.hpw small{grid-column:2;font-size:15px;color:var(--mut)}
+.hp{position:relative;height:28px;border:3px solid var(--ink);border-radius:7px 10px 6px 9px;background:#4a3b30}
+.hp i{display:block;height:100%;background:linear-gradient(#e7786a,#b5443a 55%,#8b2f28);border-radius:3px;transition:width 1s var(--e)}
+.hp em{position:absolute;top:-7px;bottom:-7px;width:4px;background:var(--gold);border:1px solid var(--ink)}
+.hp span{position:absolute;inset:0;text-align:center;color:#fff6e2;font-size:18px;line-height:22px;text-shadow:0 1px 2px #000}
+.coin{display:flex;align-items:center;gap:7px;line-height:1}.coin b{font:800 36px/1 var(--tl)}.coin small{font-size:15px;color:var(--mut)}
+.trk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));position:relative}
+.trk::before{content:"";position:absolute;left:4%;right:4%;top:23px;border-top:4px dotted #8f7a52}
+.trk li{position:relative;text-align:center;font-size:14px;line-height:1;color:var(--mut)}
+.trk li:nth-child(even){transform:translateY(5px)}
+.trk span{display:grid;place-items:center;width:38px;height:38px;margin:2px auto 3px;border:2.5px solid var(--ink);border-radius:50% 46% 52% 48%;background:#cdbb90;font:800 22px/1 var(--tl);color:#7d6a45}
+.trk .pic{width:27px;height:27px}.trk .dn span{background:#dccca3}.trk .dn .pic{opacity:.55}
+.trk .nw span{background:var(--gold);width:44px;height:44px;margin-top:-2px;box-shadow:0 0 0 3px var(--pa2),0 0 0 5px var(--ink)}.trk .nw{color:var(--ink)}
+.ev{padding-top:2px}.evb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.md{display:grid;place-items:center;width:92px;height:92px;border:3px solid var(--ink);border-radius:50% 47% 52% 48%;background:var(--pa2)}.md .pic{width:66px;height:66px}
+.evb h3{font-size:30px;margin:0 0 4px}.evb p{margin:0;line-height:1.25}
+.evc{margin:10px 0 0;padding:7px 0 0;border-top:2px dashed #a98f5e;font-size:17px;line-height:1.28}
+.say{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:end;margin-top:12px}
+.say p{position:relative;margin:0;padding:8px 13px;background:#fffaf0;border:2.5px solid var(--ink);border-radius:14px 16px 15px 4px;font-size:17px;line-height:1.22}
+.say p::before{content:"";position:absolute;left:-11px;bottom:9px;width:14px;height:14px;background:#fffaf0;border:solid var(--ink);border-width:0 0 2.5px 2.5px;transform:rotate(38deg) skew(12deg)}
+.dog{width:58px;height:58px}
+/* grupo */
+.party{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.pm{position:relative;border:0;background:none;padding:0;color:var(--ink);font-size:14px;line-height:1.05;text-align:center;transition:transform .2s var(--e)}
+.pm .pt{border-width:2.5px;filter:saturate(.75)}
+.pm .nm{display:block;margin-top:5px}
+.pm.on{transform:translateY(-4px)}.pm.on .pt{box-shadow:0 0 0 4px var(--gold),0 0 0 6px var(--ink);filter:none}.pm.has .pt{filter:none}
+.pm .lv,.pm .up{position:absolute;top:-5px;left:-4px;min-width:23px;height:23px;border:2px solid var(--ink);border-radius:50%;background:var(--pa2);font:800 16px/18px var(--tl);z-index:1}
+.pm .up{left:auto;right:-4px;background:var(--gold);animation:bob 1s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-4px)}}
+.pw{display:block;position:relative}.pm .do{position:absolute;right:-5px;bottom:-4px;width:34px;height:34px;padding:3px;border:2px solid var(--ink);border-radius:8px;background:var(--pa2)}
+.who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;padding:10px 0;border-top:2px dashed #a98f5e}
+.who .pt{width:78px}.who h3{font-size:28px;margin:0}.who p{margin:0;font-size:17px;line-height:1.2}
+.xp{display:flex;gap:4px;align-items:center;font-size:15px;color:var(--mut);margin-top:4px;flex-wrap:wrap}.xp i{width:13px;height:13px;border:2px solid var(--ink);transform:rotate(45deg);margin:0 2px;background:#cdbb90}.xp i.f{background:var(--gold)}.xp span{margin-left:4px}
+.tal{font-size:16px;margin:2px 0 0;color:#2f6b67}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:16px 12px;margin-top:4px}
+.ac,.tc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;border:12px solid transparent;border-image:var(--fp) 48/17px/2px round;color:var(--ink);padding:0 0 20px;cursor:pointer;filter:drop-shadow(0 4px 0 #17181a);transition:transform .2s var(--e);animation:deal .5s var(--e) backwards;background:var(--pp)}
+@keyframes deal{from{opacity:0;transform:translate(-30px,30px) rotate(-12deg)}}
+.still .ac,.still .tc,.still .anim{animation:none}
+.ac:hover,.tc:hover{transform:translateY(-5px) rotate(-1deg)}
+.ac.on{transform:translateY(-6px);border-image-source:var(--fy);background:var(--py)}
+.ac input{position:absolute;opacity:0}
+.an{align-self:stretch;display:grid;place-items:center;min-height:46px;margin:-5px -5px 8px;padding:4px 5px 6px;background:linear-gradient(#ffffff2b,transparent 50%),var(--rc);border:2.5px solid var(--ink);border-radius:7px 9px 4px 5px;color:#fff6e2;font:800 19px/.95 var(--tl)}
+.ac .pic{width:76px;height:76px;margin-bottom:6px}.ac .ad,.tc .ad{font-size:16px;line-height:1.15}
+.cost{white-space:nowrap;width:max-content;position:absolute;bottom:-15px;left:50%;translate:-50%;display:flex;align-items:center;gap:3px;height:32px;padding:0 9px 0 5px;background:var(--gold);border:2.5px solid var(--ink);border-radius:16px;font:800 22px/1 var(--tl)}
+.ac:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:4px}
+.opt{margin-top:22px;padding:10px 12px;background:#fff9ea;border:2.5px solid var(--ink);border-radius:9px 12px 8px 11px}.opt+.opt{margin-top:10px}
+.opt label{display:grid;gap:3px}.opt p{margin:6px 0 0;font-size:16px;line-height:1.2}
+.ck{display:flex!important;align-items:center;gap:9px;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--red)}
+.tot{margin:20px 0 0;text-align:center}.opt+.tot{margin-top:10px}.bad{color:var(--red)}.ok{color:#2f6b67;margin:8px 0 0}
+.tls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:6px 0 14px}.tc{padding-bottom:4px;font-size:16px}.tc .an{min-height:40px}
+.lup{padding:10px 0 4px}.lup h4{font-size:24px;text-align:center}
+.bgo{display:grid;gap:8px;justify-items:start}.bgo p{margin:0}.bdone{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center;--dc:#7a5aa0}.bdone p{margin:0}
+/* mapas */
+.stage{position:relative;border:14px solid transparent;border-image:var(--fk) 48 fill/20px/5px round;filter:drop-shadow(0 6px 0 #17181a)}
+#mapb .stage{margin-bottom:26px}
+.sv{position:relative;overflow:hidden;border:2.5px solid var(--ink);background:#58808c}
+.sv>svg{width:100%;height:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.sv>svg.drag{cursor:grabbing}#city{max-height:74vh}
+.sv::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 50px #3b260f8c}
+.tool{position:absolute;top:8px;left:8px;display:grid;gap:6px;z-index:2}
+.tool button,.lay button{width:44px;height:44px;background:var(--pa);border:2.5px solid var(--ink);border-radius:8px 11px 7px 10px;color:var(--ink);font:800 26px/1 var(--tl);display:grid;place-items:center;padding:0}.tool svg{width:20px;height:20px}
+.lay{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 8px}.lay button{width:auto;padding:0 13px;font:18px var(--bd);height:40px}.lay button.on{background:var(--gold)}
+.lgd{display:flex;gap:4px 18px;flex-wrap:wrap;padding:7px 2px 0;font-size:16px;color:var(--bone)}.lgd i{display:inline-block;width:46px;height:12px;border:2px solid #131415;border-radius:4px;vertical-align:middle;margin-right:6px}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;background:var(--pa);color:var(--ink);border:2.5px solid var(--ink);border-radius:9px 12px;padding:3px 12px;font-size:17px;line-height:1.2;text-align:center;pointer-events:none;width:max-content;max-width:calc(100% - 130px);animation:hint 6s 1.5s forwards}@keyframes hint{0%,85%{opacity:1}100%{opacity:0}}
+.rgh{filter:url(#rgh)}svg.mv .rgh{filter:none}
+.uf{stroke:none;cursor:pointer;transition:filter .2s}.uf:hover{filter:brightness(1.07)}.ufo{fill:#fff3cf;fill-opacity:.2;stroke:var(--ink);stroke-width:2.6;display:none}.ufo.on{display:block}
+.rl{font:800 17px var(--tl);fill:#4d4031;paint-order:stroke;stroke:#fff4;stroke-width:3px;text-anchor:middle;letter-spacing:.06em;pointer-events:none}
+.riv,.riv2{font:italic 11px var(--bd);fill:#1c4a57;paint-order:stroke;stroke:#fff9;stroke-width:2.4px}.riv2{font-size:24px;stroke:#f8efd9cc;stroke-width:5px}.twn{font:9px var(--bd);fill:#2a211ac0}
+.pin{cursor:pointer;outline:none}.pin text{font:800 18px var(--tl);fill:var(--ink);paint-order:stroke;stroke:#f6ecd2;stroke-width:4px;stroke-linejoin:round}
+.pin .ring{fill:#e2b33f55;stroke:var(--gold);stroke-width:2.4;transform-box:fill-box;transform-origin:center;animation:ring 2.2s ease-out infinite}.pin.on .ring{fill:var(--gold);animation:none}.pin:focus-visible .ring{stroke:#fff;stroke-width:4}
+@keyframes ring{from{transform:scale(.5);opacity:1}to{transform:scale(1.7);opacity:0}}
+.srp{animation:srp 5s ease-in-out infinite alternate}@keyframes srp{to{transform:translateY(7px)}}
+.dive{animation:dive .5s forwards}@keyframes dive{to{opacity:0;transform:scale(1.05)}}
+.bz{cursor:pointer;outline:none}.bz .fp{stroke:none;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:fill .8s}.bz .bl{fill:none;stroke:var(--ink);stroke-opacity:.24;vector-effect:non-scaling-stroke;pointer-events:none}
+.bz:hover .fp{filter:brightness(1.06)}.bz.on .fp{stroke:var(--ink);stroke-width:5}.bz:focus-visible .fp{stroke:var(--gold);stroke-width:5}
+.intro .bz{animation:bzin .6s var(--e) backwards;animation-delay:calc(var(--i)*80ms);transform-box:fill-box;transform-origin:center}@keyframes bzin{from{opacity:0;transform:scale(.8)}}
+.ctx path{fill:#d3c190;stroke:#8c7a55;vector-effect:non-scaling-stroke}
+.bn{font:800 32px var(--tl);fill:var(--ink);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#f8efd9;stroke-width:7px;stroke-linejoin:round}
+.bs{font:21px var(--bd);fill:#4a3b2c;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#f8efd9;stroke-width:6px;stroke-linejoin:round}
+.bs .rk{fill:#b5443a}.wl{font:800 26px var(--tl);fill:#dcebe6;letter-spacing:.1em;text-anchor:middle}.pl{font:9px var(--bd);fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:#f8efd9;stroke-width:2.4px}
+#dyn,.poi,.hou{pointer-events:none}.mk{animation:mk .5s var(--e) backwards}@keyframes mk{from{opacity:0;translate:0 -22px}}
+.sus{transform-box:fill-box;transform-origin:center;animation:sus 1.1s ease-in-out infinite alternate}@keyframes sus{to{transform:scale(1.18) rotate(8deg)}}
+.splash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;z-index:3}.splash>div{border:16px solid transparent;border-image:var(--fp) 48/20px/4px round;color:var(--ink);text-align:center;padding:4px 20px;background:var(--pp)}.splash small{color:var(--red);font-size:18px}.splash h2{font-size:clamp(44px,8vw,68px);margin:0}.splash p{margin:0}
+.splash.show{animation:spl 2.8s var(--e) forwards}@keyframes spl{0%{opacity:0;transform:scale(.7) rotate(-5deg)}14%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-20px)}}
+/* ficha da zona */
+.bph{display:flex;justify-content:space-between;gap:10px;align-items:center}.bph h3{font-size:32px;margin:0}.bph .b2{flex:none;min-height:44px;border-width:11px;font-size:18px}
+.sur{margin:10px 0;padding:8px 12px;background:var(--red);color:#fff6e2;border:2.5px solid var(--ink);border-radius:9px 12px 8px 11px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:4px 26px}h4{font-size:23px;margin:12px 0 4px}
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.qs div{text-align:center;line-height:1.05;font-size:16px;color:var(--mut)}.qs b{display:block;font:800 40px/1 var(--tl);color:var(--ink)}
+.br{display:grid;grid-template-columns:8.6em minmax(0,1fr) 2.7em;gap:8px;align-items:center;font-size:17px;line-height:1.45}.br b,.kv b{font-weight:400;text-align:right}
+.bt{height:13px;border:2px solid var(--ink);border-radius:4px 6px;background:#cdbb90}.bt i{display:block;height:100%;transition:width .9s var(--e)}
+.kv{display:flex;justify-content:space-between;gap:10px;margin:0;padding:4px 0;border-bottom:1.5px dashed #b39b6c;font-size:17px;line-height:1.2}.kv span{color:var(--mut)}
+.exs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px 3px}.exs div{text-align:center;font-size:14.5px;line-height:1.05;color:var(--mut)}.exs .cre{width:58px;height:58px;margin:0 auto}.exs b{display:block;font:800 26px/1 var(--tl);color:var(--ink)}.exs .no .cre{filter:brightness(0) opacity(.55)}.exs i{color:var(--ink)}
+.bzl{font-size:17px;margin-top:12px}.bzl summary{cursor:pointer;min-height:32px;color:#2f6b67}
+.lg2 ol{list-style:none;margin:0;padding:0}.lg2 li{padding:6px 0;border-bottom:1.5px dashed #b39b6c;font-size:17px;line-height:1.22}.lg2 li:last-child{border:0}.lg2 .nw{animation:up .5s backwards}
+.pl2{list-style:none;margin:0;padding:0}.pl2 li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1.5px dashed #b39b6c}.pl2 .pt{width:50px;border-width:2px}.pl2 small{display:block;font-size:16px;color:var(--mut);line-height:1.1}
+.dot{font-size:16px;color:var(--mut)}.dot.r{color:#2f6b67}
+.lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;padding-top:18px}.code{font:800 clamp(80px,17vw,150px)/1.18 var(--tl);letter-spacing:.08em;text-align:center;color:var(--red)}
+#lob>.card{margin-top:18px}
+/* diálogos */
+#dlg{position:fixed;inset:0;z-index:50;background:#141517d9;overflow-y:auto;padding:46px 14px 30px;overscroll-behavior:contain}#dlg[hidden]{display:none}
+#dlg .bx{max-width:760px;margin:auto}#dlg .bx.wd{max-width:1180px}#dlg .card{margin:0}
+.x{position:absolute;right:-6px;top:-12px;z-index:2;width:46px;height:46px;border:2.5px solid var(--ink);border-radius:9px 12px 8px 11px;background:var(--red);color:#fff6e2;font:800 26px/1 var(--tl)}
+.cr{list-style:none;margin:0;padding:0}.cr li{display:grid;grid-template-columns:58px minmax(0,1fr) 62px;gap:12px;align-items:center;padding:9px 0;border-bottom:2px dashed #b39b6c;animation:up .45s var(--e) backwards}
+.cr .pt{width:58px;border-width:2.5px}.cr b{display:block;font:800 22px/1 var(--tl)}.cr span.tx{font-size:17px;line-height:1.18;display:block}.cr em{font-style:normal;color:#2f6b67;font-size:16px}.cr em.lo,.cr .f em{color:var(--red)}
+.die{width:60px;height:60px}.die text{font:800 21px var(--tl);fill:#fff6e2;paint-order:stroke;stroke:#2a211a;stroke-width:3.4px}
+.cr .die{animation:roll .85s var(--e) backwards;animation-delay:inherit}@keyframes roll{from{transform:translateX(-120px) rotate(-900deg);opacity:0}}
+.seal{width:54px;height:54px;margin:auto;display:grid;place-items:center;border:3px solid var(--red);border-radius:50%;color:var(--red);font:800 15px/1 var(--tl);transform:rotate(-14deg)}.seal.y{color:#2f6b67;border-color:#2f6b67}
+.new{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;padding:14px 0;border-bottom:2px dashed #b39b6c}.new .cre{width:150px;height:150px;animation:pop .9s var(--e) backwards}.new small{color:var(--red);font-size:17px}.new h3{font-size:36px;margin:0}.new p{margin:0;line-height:1.22}
+.rel{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:2px dashed #b39b6c}.rel b{font:800 24px/1 var(--tl);display:block}.rel .pic{animation:pop .8s backwards}
+.fin{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding-top:12px}.fin .n{font:800 62px/.8 var(--tl);color:var(--red)}.fin .n.p{color:#4d7a2e}.fin p{margin:0;line-height:1.2}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px 10px;text-align:center;font-size:16px;line-height:1.1;margin-bottom:8px}.shelf .pic{margin:0 auto 4px}.shelf .no .pic{filter:brightness(0) opacity(.45)}.shelf b{display:block;font:800 20px/1 var(--tl)}.shelf small{color:var(--mut);font-size:15px}
+#dlg h4{font-size:30px;color:#f6e9c9;margin:26px 0 12px}#dlg .card h4{color:var(--ink)}
+#dlg .mn{padding:26px clamp(12px,3vw,40px) 46px;background:#34363a;border:3px solid #131415;border-radius:14px 18px 13px 16px}.x.mx{position:sticky;top:0;right:auto;margin:0 0 -46px auto;display:block;left:100%;z-index:5}
+/* desfecho */
+.end{margin-top:26px!important}.end .fv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:center}.big{font:800 128px/.8 var(--tl);color:var(--red)}.big.w{color:#4d7a2e}.fv h2{font-size:clamp(34px,5vw,54px);margin:0 0 6px}.fv p{margin:0}
+.end .party{max-width:640px;margin:18px 0}.end h3{font-size:32px;margin:26px 0 8px}
+.hs{display:flex;gap:4px;align-items:flex-end;height:140px;margin:22px 0 28px;border-bottom:3px solid var(--ink);position:relative}.hb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;position:relative}.hb i{display:block;background:#c3ad7c;border:2.5px solid var(--ink);border-bottom:0;border-radius:4px 6px 0 0;animation:grow .8s var(--e) backwards;transform-origin:bottom}.hb i.ok{background:#77a24f}@keyframes grow{from{transform:scaleY(0)}}.hb span{position:absolute;top:100%;left:0;right:0;font-size:14px;padding-top:4px}
+.goal{position:absolute;left:0;right:0;border-top:3px dashed var(--red);color:var(--red);font-size:16px;line-height:1;z-index:1;padding-top:2px}
+.les{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px 28px}.les div{border-top:2px dashed #a98f5e;padding-top:8px}.les h4{margin:0 0 4px;font-size:25px}.les p{margin:0;font-size:17px;line-height:1.26}.les a{color:#2f6b67;font-size:16px}
+.scroll{overflow-x:auto}.tr{border-collapse:collapse;min-width:680px;width:100%;font-size:16px}.tr th{font-weight:400;font-style:italic;color:var(--mut)}.tr th,.tr td{padding:6px 5px;border-bottom:1.5px dashed #b39b6c;text-align:center;line-height:1.05}.tr th:first-child,.tr td:first-child{text-align:left;font-style:normal}.tr b{font:800 23px/1 var(--tl)}.tr td span{display:block;color:var(--mut);font-size:15px}.tr .miss b{color:var(--red)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+@media(max-width:960px){.g{grid-template-columns:minmax(0,1fr);gap:0}.g>.cl,.g>.cr2{display:contents}#mt{grid-column:1;order:1}#evt{order:2;margin-top:26px}#mapb{order:3;margin-top:4px}#side{order:4}#bp{order:5;margin-top:14px}#log{order:6;margin-top:14px}
+.hud{grid-template-columns:minmax(0,1fr) auto}.trk{grid-column:1/3;margin-top:6px}
+.hero{grid-template:"v" "t" "m" "c"/minmax(0,1fr)}.hstage{margin:18px 0 22px}}
+@media(max-width:600px){.cv{margin:0 -4px 16px;border-width:11px;border-image-width:14px;border-image-outset:3px}.cv img{height:74vw;max-height:330px;aspect-ratio:auto;object-fit:cover;object-position:63% 100%}.cv h1{left:4%;top:5%;font-size:clamp(46px,15vw,72px)}.cv::after{background:linear-gradient(#3a2438b8,transparent 52%)}}
+@media(max-width:600px){main{padding:14px 11px 46px}.top .in{padding:4px 11px}.lg{font-size:21px;gap:6px}.lg svg{width:30px;height:30px}.chip.c1{display:none}#hc{gap:9px}.tbn{padding:2px 9px}.tbn span{display:none}
+.trk{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:7px}.trk::before{display:none}.hud{gap:6px 14px}
+.party{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 12px}.deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}.an{font-size:18px}
+.rib{font-size:24px;padding-inline:26px}.md{width:74px;height:74px}.md .pic{width:52px;height:52px}.evb h3{font-size:27px}
+.roles{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8px}.rc h3{font-size:22px}
+.bn{font-size:40px;stroke-width:8px}.bs{font-size:27px}.card,.ev{border-width:13px}
+.cr li{grid-template-columns:46px minmax(0,1fr) 50px;gap:9px}.cr .pt{width:46px}.cr .die{width:50px;height:50px}.seal{width:46px;height:46px;font-size:13px}.new{grid-template-columns:104px minmax(0,1fr);gap:10px}.new .cre{width:104px;height:104px}.new h3{font-size:30px}.big{font-size:88px}.lay button{padding:0 10px;font-size:17px}.hint{left:auto;right:8px;bottom:6px;transform:none;height:44px;display:grid;align-items:center;width:calc(100% - 172px);max-width:none;background:none;border:0;padding:0;color:var(--bone)}.tool{position:static;display:flex;padding:6px;background:#3a3026}.exs{grid-template-columns:repeat(4,minmax(0,1fr))}.pin text{font-size:24px}.rl{font-size:19px}.crew{height:auto;margin:12px 0 0}.crew svg{width:17%;margin-right:-3%}.crew .dog{width:12%}}
+@media(max-width:600px){.top .in:has(.chip) .lg b{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.cnd{margin:12px 0 0;padding:8px 13px;background:#f8d9d0;border:2.5px solid var(--ink);border-radius:9px 12px 8px 11px;font-size:17px;line-height:1.22}.cnd.y{background:#e2efd0}
+.cf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:8px 14px;background:#fff3d6;border:2.5px solid var(--ink);border-radius:10px 13px 9px 12px}.cf p{margin:2px 0 0;font-size:16.5px;line-height:1.2}
+
+/* mapas com aguada por cima, parada em relação à tela */
+.sv::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:url("a/agu.webp") 0 0/560px;mix-blend-mode:multiply}.sv .tool,.sv .hint{z-index:2}
+.ico{overflow:visible}
+
+.auT{margin:22px 0 4px;font-size:25px}.auL{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.auR{padding:10px 11px;background:#fff9ea;border:2.5px dashed var(--ink);border-radius:9px 12px 8px 11px}.auR.no{background:#f8d9d0}.auH{display:grid;grid-template-columns:54px minmax(0,1fr);gap:4px 11px;align-items:start}.auH>.pt{width:52px;border-width:2px}.auH b{font-weight:400;font-size:19px;line-height:1.1}.auH p{margin:4px 0 0;color:var(--mut);font-size:17px;line-height:1.22}.auH p .bad{font-size:17px}.auM{display:flex;align-items:center;gap:6px;font-size:17.500px;line-height:1.12;margin-top:3px}.auM svg{flex:none;width:34px;height:34px}.auH>.b2{grid-column:2;justify-self:start;margin-top:4px}.auE{margin-top:12px;padding-top:12px;border-top:1.500px dashed #b39b6c}.auE .row{margin-top:14px}.auS{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.auS .b2{flex:1 1 auto}.nm i{display:block;font-style:normal;font-size:13px;color:var(--mut)}.auC{margin-top:18px}.chip.off{background:#f8d9d0}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><button class="lg" data-do="home" aria-label="Surto na Cidade, voltar ao início"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3L58 18V46L32 61L6 46V18Z" fill="#b5443a" stroke="#131415" stroke-width="3" stroke-linejoin="round"/><path d="M15 39C20 22 30 46 35 32S47 21 50 29" stroke="#131415" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M15 39C20 22 30 46 35 32S47 21 50 29" stroke="#f1d2c2" stroke-width="5.500" fill="none" stroke-linecap="round"/></svg><b>Surto na Cidade</b></button><span id="hc"></span></div></header>
+<main id="app"><p>Desenrolando o mapa…</p></main>
+<div id="dlg" hidden></div>
+<script src="config.js"></script>
+<script src="salas.js"></script>
+<script src="cities.js"></script>
+<script src="engine.js"></script>
+<script src="equipe.js"></script>
+<script src="world.js"></script>
+<script src="ink.js"></script>
+<script src="art.js"></script>
+<script src="manual.js"></script>
+<script src="bench.js"></script>
+<script src="roda.js"></script>
+<script>
+{
+const E = window.SurtoEngine, WD = window.SURTO_WORLD;
+const ART = window.ART, { SCN, SP, BN, MET, ROLES, ACT, EV, MONTHS, SRC } = E;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const N = (v, d = 0) => Number.isFinite(+v) ? +v : d;
+const I = (v, a, b) => Math.max(a, Math.min(b, Math.round(N(v, a))));
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const app = $('#app');
+const sc = id => E.scnOf(id);
+
+// ---------- dados da interface ----------
+const SUF = Object.fromEntries(WD.cities.map(c => [c.id, c.st]));
+const icon = (k, s = 24) => ART.icon(k, s);
+const RC = { lab: '#7a5aa0', aps: '#b5443a', san: '#4f7fa8', edu: '#c9772e', vet: '#5f8a3c', epi: '#3f8c86' };
+const AGUA = ['Sem tratamento (poços)', 'Clorada', 'Filtrada e clorada'];
+const LAYERS = [['q', 'Queixas'], ['e', 'Esgoto'], ['f', 'Confiança'], ['c', 'Cães'], ['x', 'Diagnósticos']];
+const REFS = [
+  ['OMS. Soil-transmitted helminth infections — fact sheet, 2023.', 'https://www.who.int/news-room/fact-sheets/detail/soil-transmitted-helminth-infections'],
+  ['Jia T-W et al. Soil-transmitted helminth reinfection after drug treatment: a systematic review and meta-analysis. PLoS Negl Trop Dis 2012;6(5):e1621.', 'https://doi.org/10.1371/journal.pntd.0001621'],
+  ['Strunz EC et al. Water, sanitation, hygiene, and soil-transmitted helminth infection: a systematic review and meta-analysis. PLoS Med 2014;11(3):e1001620.', 'https://doi.org/10.1371/journal.pmed.1001620'],
+  ['Steinmann P et al. Occurrence of Strongyloides stercoralis in Yunnan Province, China, and comparison of diagnostic methods. PLoS Negl Trop Dis 2007;1(1):e75.', 'https://doi.org/10.1371/journal.pntd.0000075'],
+  ['Keiser J, Utzinger J. Efficacy of current drugs against soil-transmitted helminth infections: systematic review and meta-analysis. JAMA 2008;299(16):1937–48.', 'https://doi.org/10.1001/jama.299.16.1937'],
+  ['Adisasmito WB et al. (OHHLEP). One Health: a new definition for a sustainable and healthy future. PLoS Pathog 2022;18(6):e1010537.', 'https://doi.org/10.1371/journal.ppat.1010537'],
+  ['Hlavsa MC et al. Outbreaks associated with treated recreational water — United States, 2000–2014. MMWR 2018;67(19):547–51.', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6048947'],
+  ['Ministério da Saúde. Doenças de transmissão hídrica e alimentar (DTHA) e Manual Integrado de Vigilância, Prevenção e Controle de DTA.', 'https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/d/dtha'],
+  ['Contaminação do solo por Ancylostoma spp. e Toxocara spp. em pátios de escolas no extremo sul do Brasil. Rev Bras Parasitol Vet 2022;31(1):e019121.', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9901864'],
+  ['OMS. Global Health Observatory — Soil-transmitted helminthiases (quimioterapia preventiva).', 'https://www.who.int/data/gho/data/themes/topics/soil-transmitted-helminthiases'],
+  ['Katz N. Inquérito Nacional de Prevalência da Esquistossomose mansoni e Geo-helmintoses. Fiocruz/CPqRR, 2018.', 'https://www.arca.fiocruz.br/handle/icict/25662'],
+  ['CDC. DPDx: Laboratory Identification of Parasites of Public Health Concern (biologia e morfologia).', 'https://www.cdc.gov/dpdx/az.html'],
+  ['Neves DP. Parasitologia Humana. Atheneu (biologia, diagnóstico e tratamento dos parasitos).', ''],
+  ['UFF. Apostila de exame parasitológico de fezes (Hoffman, Faust, Kato-Katz).', 'https://www.professores.uff.br/yaraadami/wp-content/uploads/sites/155/2017/10/ApostEPF2010_R1.pdf'],
+  ['DeWorm3, University of Washington. SOP 707: Kato-Katz preparation and analysis.', 'https://depts.washington.edu/deworm3/wordpress/wp-content/uploads/2020/09/DeWorm3_SOP_707.-Kato-Katz-preparation-and-analysis-V1.pdf'],
+  ['CDC. DPDx: Stool Specimens, Staining Procedures (coloração álcool-ácido-resistente modificada).', 'https://www.cdc.gov/dpdx/diagnosticprocedures/stool/staining.html'],
+  ['Ferriolli Filho F. Looss-Baermann modificado: extração de larvas de Strongyloides stercoralis das fezes. Rev Inst Med Trop São Paulo.', 'https://revistas.usp.br/rimtsp/article/download/202793/186885/580324'],
+  ['Negri EC et al. Anti-Toxocara spp. antibodies in an adult healthy population: serosurvey and risk factors in Southeast Brazil (ELISA com antígeno TES).', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3631752'],
+  ['Heijnen M, Greenland K. Level of behaviour change achievable by handwashing with soap interventions: a rapid review, 2015.', 'https://susana.org/_resources/documents/default/3-2774-7-1493110362.pdf'],
+  ['LSHTM. Avaliação da campanha SuperAmma, na Índia, publicada na Lancet Global Health, 2014.', 'https://www.lshtm.ac.uk/newsevents/news/2014/superamma.html'],
+  ['Pedrazzani ES, Mello DA e col. Aspectos educacionais da intervenção em helmintoses intestinais. Cad Saúde Pública 1990;6(1):74–85.', 'https://scielosp.org/pdf/csp/1990.v6n1/74-85/pt'],
+  ['Mello DA e col. Helmintoses intestinais: conhecimentos, atitudes e percepção da população. Rev Saúde Pública 1988;22:140–9.', 'https://scielosp.org/pdf/rsp/1988.v22n2/140-149/pt'],
+  ['Tomczyk S e col. Association between footwear use and neglected tropical diseases. PLoS Negl Trop Dis 2014;8(11):e3285.', 'https://doi.org/10.1371/journal.pntd.0003285'],
+  ['Bieri FA e col. Health-education package to prevent worm infections in Chinese schoolchildren. N Engl J Med 2013;368:1603–12.', 'https://doi.org/10.1056/NEJMoa1204885'],
+  ['Nascimento ED, Alencar FLS. Eficiência antimicrobiana e antiparasitária de desinfetantes na higienização de hortaliças. Ciência e Natura 2014;36(2):92–106.', 'https://www.redalyc.org/pdf/4675/467546173003.pdf'],
+  ['Busato MA e col. Parasitoses intestinais: o que a comunidade sabe sobre este tema? Rev Bras Med Fam Comunidade 2015;10(34):1–6.', 'https://rbmfc.org.br/rbmfc/article/download/922/674/0'],
+  ['Gonçalves MTV e col. Representações da tríplice escolar sobre parasitoses intestinais. Revista Sustinere (UERJ).', 'https://www.e-publicacoes.uerj.br/sustinere/article/download/50649/34322/180659'],
+  ['Mationg MLS e col. The Magic Glasses Philippines: a cluster randomised controlled trial of a health education package. Lancet Reg Health West Pac 2022;18:100312.', 'https://doi.org/10.1016/j.lanwpc.2021.100312'],
+  ['Brasil. Ministério da Saúde. Portaria nº 2.761, de 19 de novembro de 2013: Política Nacional de Educação Popular em Saúde no SUS.', 'https://www.saude.mt.gov.br/storage/old/files/2761-[9261-191213-SES-MT].pdf'],
+  ['Curtis VA e col. Planned, motivated and habitual hygiene behaviour: an eleven country review. Health Educ Res 2009;24(4):655–73.', 'https://doi.org/10.1093/her/cyp002']
+];
+const rfi = k => REFS.findIndex(r => r[0].includes(k));
+const LES = {
+  edu: ['Escuta e multiplicadores', 'A equipe conversou com o povo, ganhou confiança e formou multiplicadores. Num estudo com 38 escolas, um pacote educativo participativo cortou pela metade as novas infecções. Noutro país, um pacote parecido não mudou o total: contexto e saneamento também contam.', [rfi('Bieri'), rfi('Mationg'), rfi('Portaria')]],
+  edupar: ['Faltou quem continuasse', 'Houve campanhas, mas nenhuma zona formou multiplicadores, e os hábitos foram se perdendo. Saber a regra não basta: hábito depende de lembrete, exemplo e condição para fazer.', [rfi('Heijnen'), rfi('Pedrazzani')]],
+  edumiss: ['Ninguém conversou com o povo', 'Sem educação em saúde, a confiança ficou baixa e o trabalho de todos rendeu menos. Para a OMS, ela é um dos três pilares do controle, ao lado do tratamento e do saneamento.', [0, rfi('Portaria')]],
+
+  int: ['Controle integrado', 'A OMS combina desparasitação periódica, educação em saúde e saneamento. Remédio sozinho não fecha o ciclo do parasito.', [0]],
+  reinf: ['A reinfecção voltou', 'Bairros tratados sem esgoto voltaram a se infectar em poucos meses. Uma meta-análise mostrou reinfecção rápida após o tratamento, sobretudo por Ascaris e Trichuris.', [1]],
+  tri: ['Albendazol não resolve tudo', 'Em dose única, o albendazol cura bem Ascaris, menos ancilostomídeos e pouco Trichuris. Contra Strongyloides, a escolha é a ivermectina.', [4, 0]],
+  strok: ['Método certo para larvas', 'A equipe usou Baermann-Moraes, o método para larvas de Strongyloides. Kato-Katz e concentrações comuns quase não as detectam.', [3]],
+  strmiss: ['Strongyloides passou despercebido', 'Ninguém usou Baermann. Sem método para larvas, Strongyloides fica invisível, e a campanha de albendazol não o atinge.', [3, 0]],
+  hyper: ['Corticoide e Strongyloides', 'Na imunossupressão por corticoide, a autoinfecção pode virar hiperinfecção. Diagnosticar e tratar antes evita mortes.', [12, 11]],
+  cry: ['Cloro não basta para Cryptosporidium', 'Oocistos de Cryptosporidium resistem ao cloro nas concentrações usuais. A barreira é a filtração, e o diagnóstico pede Ziehl-Neelsen modificado.', [6]],
+  crymiss: ['Cryptosporidium ficou sem diagnóstico', 'Ninguém fez Ziehl-Neelsen modificado. Oocistos não aparecem nos métodos de rotina e resistem ao cloro.', [6]],
+  unnot: ['Surto não notificado', 'Surtos de doenças de transmissão hídrica e alimentar são de notificação imediata. Sem notificação, não há investigação nem controle da fonte.', [7]],
+  notok: ['Vigilância em dia', 'Os surtos foram notificados a tempo, o que permite investigar a fonte e agir sobre ela.', [7]],
+  oh: ['Uma Só Saúde na prática', 'A equipe cuidou de cães, praças e areia. Toxocaríase e larva migrans dependem da saúde animal e do ambiente, não só das pessoas.', [5, 8]],
+  ohmiss: ['O lado animal ficou de fora', 'Ninguém cuidou de cães nem de praças. Toxocara e ancilostomídeos de cães continuaram contaminando a areia.', [5, 8]],
+  wash: ['Água, saneamento e higiene', 'Esgoto, água tratada, mãos lavadas, calçados e verduras higienizadas reduzem a infecção de forma duradoura.', [2]],
+  washmiss: ['Pouco investimento em saneamento e hábitos', 'Sem saneamento e educação em saúde, a contaminação do solo e da água continua alimentando a transmissão.', [2]],
+  thr: ['Dados antes da campanha', 'A OMS indica albendazol ou mebendazol em massa para crianças onde a prevalência passa de 20%. Sem exame, não há como decidir.', [9]]
+};
+const CL = {
+  lab: { e: 'A Leitora de Lâminas', t: 'Enxerga o que ninguém vê. Escolhe o método, lê a lâmina e tira as criaturas da sombra.' },
+  aps: { e: 'O Guardião do Postinho', t: 'Conhece cada família pelo nome. Leva remédio a quem precisa, com diagnóstico na mão.' },
+  san: { e: 'A Domadora de Águas', t: 'Esgoto, fossa, cloro e filtro. O que ela constrói continua de pé quando o ano acaba.' },
+  edu: { e: 'A Contadora de Causos', t: 'Escuta antes de ensinar. Quando ela ganha a confiança do povo, o trabalho de todos rende mais.' },
+  vet: { e: 'A Fala-com-Bichos', t: 'Cuida dos cães, das praças e da areia. Sem ela, metade do ciclo fica invisível.' },
+  epi: { e: 'A Farejadora de Surtos', t: 'Notifica, segue a pista até a fonte e faz os seis trabalharem juntos.' }
+};
+const BE = {
+  asc: { e: 'A Mãe de Duzentos Mil', a: 'Ovos embrionados que chegam à boca pelas mãos, pela verdura e pela água.', p: 'Uma única fêmea põe cerca de 200 mil ovos por dia.', f: 'Albendazol, esgoto e mãos lavadas.', r: 'Hoffman e Kato-Katz.', h: 'Deixa ovos pesados, de casca enrugada. Métodos de sedimentação costumam achar.' },
+  tri: { e: 'O Chicote Cravado', a: 'Ovos em forma de barril, engolidos com terra, água ou comida.', p: 'Enterra a parte fina do corpo na mucosa do intestino grosso, e uma dose única de albendazol cura pouco.', f: 'Esgoto e higiene dos alimentos.', r: 'Hoffman, Faust e Kato-Katz.', h: 'Deixa ovos com um tampão em cada ponta. Vários exames de fezes alcançam.' },
+  anc: { e: 'O Mordedor de Mucosa', a: 'A larva atravessa a pele de quem pisa descalço no solo contaminado.', p: 'Prende-se ao intestino com dentes ou lâminas e faz sangrar. O resultado é anemia.', f: 'Calçado, esgoto e albendazol.', r: 'Faust, Hoffman e Kato-Katz.', h: 'Onde há anemia e pés descalços, vale procurar ovos de casca fina.' },
+  str: { e: 'A Que Se Repete', a: 'A larva penetra pela pele descalça.', p: 'Faz autoinfecção: recomeça o ciclo dentro da mesma pessoa e pode persistir por anos. Na imunossupressão, dissemina.', f: 'Ivermectina e calçado. O albendazol das campanhas não resolve.', r: 'Baermann-Moraes ou cultura em ágar.', h: 'Quase não deixa ovos nas fezes, só larvas vivas. E larva viva procura água morna.' },
+  gia: { e: 'A Máscara das Águas', a: 'Cistos na água, nos alimentos e de mão em mão nas creches.', p: 'Bastam poucos cistos. Um disco ventral a gruda na parede do intestino delgado.', f: 'Água tratada e filtrada, mãos lavadas, metronidazol.', r: 'Faust, para os cistos.', h: 'Forma cistos leves, que flutuam. Quem centrifuga encontra.' },
+  cry: { e: 'O Selado', a: 'Oocistos na água, inclusive na piscina clorada.', p: 'A casca resiste ao cloro nas concentrações usuais, e o oocisto já sai infectante.', f: 'Filtração da água e higiene.', r: 'Ziehl-Neelsen modificado.', h: 'É pequeno demais para os métodos de rotina. Só uma coloração especial o denuncia.' },
+  tox: { e: 'O Hóspede Perdido', a: 'Ovos de fezes de cães e gatos na areia das praças.', p: 'No corpo humano nunca vira adulto: a larva vaga pelos tecidos e pode chegar ao olho.', f: 'Desverminar cães e gatos, proteger a areia, lavar as mãos.', r: 'Sorologia (ELISA). Não aparece nas fezes humanas.', h: 'Não adianta procurar nas fezes das pessoas. Quem o conhece é o sangue.' }
+};
+const DTX = (d, ex) => ex ? (d === 1 ? 'Falha crítica: amostras mal conservadas' : d <= 5 ? 'Poucas amostras boas' : d <= 14 ? 'Coleta dentro do esperado' : d <= 19 ? 'Ótima coleta' : 'Crítico! Amostras perfeitas') : (d === 1 ? 'Falha crítica: quase ninguém aderiu' : d <= 5 ? 'Adesão baixa' : d <= 14 ? 'Adesão dentro do esperado' : d <= 19 ? 'Boa adesão' : 'Crítico! A comunidade abraçou');
+const BURST = Array.from({ length: 20 }, (_, i) => { const a = i / 20 * Math.PI * 2, r = i % 2 ? 18 : 27; return (i ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); }).join('') + 'Z';
+
+let S = { scr: 'home', mode: null, name: '', code: '', role: null, G: null, scn: 'mareclara', sel: 1, tab: 'lab', layer: 'q', plan: {}, draft: null, act: null, tp: null, au: {}, ov: {}, ovt: -1, ed: null, sent: {}, pk: false, off: false, back: null, P: null, rs: 'wait', err: '' };
+let room = null, nr = null, peers = [], lastKey = '', mounted = '', brPZ = null, cityPZ = null, lastT = null, lastSc = null, lastLog = '', busy = false, cron = null, dlgBack = null, lastTab = '';
+
+// ---------- utilidades ----------
+function lerp(a, b, t) {
+  const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+  const A = h(a), B = h(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join('');
+}
+const needsB = a => { const A = ACT.find(x => x.id === a); return A && !A.nb; };
+const CT = ci => E.city(ci || 'mareclara');
+const RG = (P, i) => CT(P && P.ci).R[i] || { name: '?', zone: '', bz: [] };
+const nmOf = (P, i) => RG(P, i).name;
+const shortN = n => n.split(' · ').pop();
+const ROLE_TAG = { feira: 'feira livre', cmei: 'CMEI', clube: 'clube e áreas de lazer', lab: 'universidade e laboratório', poco: 'poços e hortas' };
+function tagsOf(ci, i) { const r = CT(ci).roles, t = []; for (const k in ROLE_TAG) if (r[k] === i) t.push(ROLE_TAG[k]); if (r.ete.includes(i)) t.push('área da nova ETE'); return t; }
+const short = (pl, P) => { const A = ACT.find(x => x.id === pl.a); if (!A) return ''; const s = A.id === 'cop' ? MET[pl.m ?? 1].n.split(' (')[0] + (pl.k && MET[pl.m ?? 1].id !== 'eli' ? ' ×3' : '') : A.n; return s + (needsB(pl.a) ? ' · ' + nmOf(P, pl.b ?? 0) : ''); };
+const evTxt = (s, P) => { const r = CT(P && P.ci).roles, n = i => shortN(nmOf(P, i)); return s.replace('{F}', n(r.feira)).replace('{C}', n(r.cmei)).replace('{K}', n(r.clube)).replace('{E}', r.ete.map(n).join(' e ')); };
+
+// ---------- mapa navegável ----------
+class PZ {
+  constructor(svg, base, o) {
+    this.s = svg; this.b = base; this.v = { ...base }; this.o = o || {}; this.p = new Map(); this.af = 0; this.st = null;
+    this.apply();
+    svg.addEventListener('pointerdown', e => this.down(e));
+    svg.addEventListener('pointermove', e => this.move(e));
+    svg.addEventListener('pointerup', e => this.up(e));
+    svg.addEventListener('pointercancel', e => this.up(e, 1));
+    svg.addEventListener('wheel', e => { e.preventDefault(); const q = this.pt(e); this.zoomAt(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .004), q.x, q.y); }, { passive: false });
+    svg.addEventListener('dblclick', e => { e.preventDefault(); const q = this.pt(e); const v = this.v; this.to({ x: q.x - v.w / 4, y: q.y - v.h / 4, w: v.w / 2, h: v.h / 2 }, 400); });
+  }
+  scale() { const r = this.s.getBoundingClientRect(); return { r, k: Math.min(r.width / this.v.w, r.height / this.v.h) }; }
+  pt(e) { const { r, k } = this.scale(), v = this.v; return { x: v.x + (e.clientX - r.left - (r.width - v.w * k) / 2) / k, y: v.y + (e.clientY - r.top - (r.height - v.h * k) / 2) / k }; }
+  apply() { const v = this.v; this.s.setAttribute('viewBox', `${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.w.toFixed(2)} ${v.h.toFixed(2)}`); this.s.classList.toggle('zin', v.w < this.b.w * .55); this.s.classList.add('mv'); clearTimeout(this.mt); this.mt = setTimeout(() => this.s.classList.remove('mv'), 220); }
+  clamp(v) {
+    const b = this.b, w = Math.max(b.w / (this.o.max || 6), Math.min(b.w, v.w)), h = w * b.h / b.w;
+    let x = v.x + v.w / 2 - w / 2, y = v.y + v.h / 2 - h / 2;
+    x = Math.max(b.x - w * .2, Math.min(b.x + b.w - w * .8, x)); y = Math.max(b.y - h * .2, Math.min(b.y + b.h - h * .8, y));
+    if (w >= b.w - .01) { x = b.x; y = b.y; }
+    return { x, y, w, h };
+  }
+  zoomAt(f, px, py) {
+    cancelAnimationFrame(this.af); const v = this.v, b = this.b;
+    const w = Math.max(b.w / (this.o.max || 6), Math.min(b.w, v.w * f)), k = w / v.w;
+    this.v = this.clamp({ x: px - (px - v.x) * k, y: py - (py - v.y) * k, w, h: v.h * k }); this.apply();
+  }
+  down(e) {
+    if (e.button > 0) return;
+    cancelAnimationFrame(this.af);
+    try { this.s.setPointerCapture(e.pointerId); } catch (_) {}
+    this.p.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (this.p.size === 1) this.st = { x: e.clientX, y: e.clientY, v: { ...this.v }, t: e.target, m: false };
+    else { if (this.st) this.st.m = true; this.pd = this.dist(); }
+  }
+  dist() { const [a, b] = [...this.p.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; }
+  move(e) {
+    if (!this.p.has(e.pointerId)) return;
+    this.p.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (this.p.size === 1 && this.st) {
+      const dx = e.clientX - this.st.x, dy = e.clientY - this.st.y;
+      if (Math.hypot(dx, dy) > 6) this.st.m = true;
+      if (this.st.m) { const { k } = this.scale(); this.v = this.clamp({ ...this.st.v, x: this.st.v.x - dx / k, y: this.st.v.y - dy / k }); this.apply(); this.s.classList.add('drag'); }
+    } else if (this.p.size === 2) {
+      const d = this.dist(), [a, b] = [...this.p.values()], q = this.pt({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 });
+      this.zoomAt(this.pd / d, q.x, q.y); this.pd = d;
+    }
+  }
+  up(e, cancel) {
+    if (!this.p.has(e.pointerId)) return;
+    this.p.delete(e.pointerId); this.s.classList.remove('drag');
+    if (this.p.size === 0) { if (!cancel && this.st && !this.st.m && this.o.tap) this.o.tap(this.st.t); this.st = null; }
+    else { const q = [...this.p.values()][0]; this.st = { x: q.x, y: q.y, v: { ...this.v }, t: null, m: true }; }
+  }
+  to(t, ms = 750) {
+    t = this.clamp(t); cancelAnimationFrame(this.af);
+    if (RM.matches || !ms) { this.v = t; this.apply(); return Promise.resolve(); }
+    const f = { ...this.v }, t0 = performance.now();
+    return new Promise(res => {
+      const k = now => {
+        const u = Math.min(1, (now - t0) / ms), c = u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+        this.v = { x: f.x + (t.x - f.x) * c, y: f.y + (t.y - f.y) * c, w: f.w + (t.w - f.w) * c, h: f.h + (t.h - f.h) * c }; this.apply();
+        if (u < 1) this.af = requestAnimationFrame(k); else res();
+      };
+      this.af = requestAnimationFrame(k);
+    });
+  }
+  fit(bb, pad = .3, ms) { const a = this.b.h / this.b.w; let w = bb.width * (1 + pad * 2), h = bb.height * (1 + pad * 2); if (h / w > a) w = h / a; h = w * a; return this.to({ x: bb.x + bb.width / 2 - w / 2, y: bb.y + bb.height / 2 - h / 2, w, h }, ms); }
+  by(f) { const v = this.v; return this.to({ x: v.x + v.w / 2 - v.w * f / 2, y: v.y + v.h / 2 - v.h * f / 2, w: v.w * f, h: v.h * f }, 320); }
+  reset(ms) { return this.to({ ...this.b }, ms); }
+}
+
+const TOOL = `<div class="tool"><button data-z="in" aria-label="Aproximar">+</button><button data-z="out" aria-label="Afastar">−</button><button data-z="all" aria-label="Ver tudo"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>`;
+
+// ---------- mapa do país imaginário ----------
+function riverSVG(pts, w0, w1, col) {
+  const n = pts.length, k = 4; let s = '';
+  for (let c = 0; c < k; c++) { const seg = pts.slice(Math.floor(c * (n - 1) / k), Math.floor((c + 1) * (n - 1) / k) + 1); s += `<path d="M${seg.map(p => p.join(',')).join('L')}" stroke="${col}" stroke-width="${(w0 + (w1 - w0) * c / (k - 1)).toFixed(2)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  return s;
+}
+function brazilSVG() {
+  const HF = WD.vb.split(' ').map(Number);
+  let s = `<svg id="br" viewBox="${HF.join(' ')}" role="group" aria-label="Mapa de ${esc(WD.name)}, país imaginário, com as cidades jogáveis">`;
+  s += `<defs><filter id="rgh" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+  <pattern id="seaw" width="46" height="26" patternUnits="userSpaceOnUse"><path d="M4 12q5-5 10 0t10 0M30 24q4-4 8 0" fill="none" stroke="#cfe2dc" stroke-opacity=".4" stroke-width="1.2"/></pattern>${houseDefs()}</defs>`;
+  s += '<rect x="-400" y="-400" width="1500" height="1500" fill="#5d8892"/><rect x="-400" y="-400" width="1500" height="1500" fill="url(#seaw)"/>';
+  s += '<g stroke="#e9dcb8" stroke-opacity=".22" stroke-width="1">' + Array.from({ length: 16 }, (_, k) => { const a = k * Math.PI / 8; return `<path d="M642 560L${(642 + 1200 * Math.cos(a)).toFixed(0)} ${(560 + 1200 * Math.sin(a)).toFixed(0)}"/>`; }).join('') + '</g>';
+  s += [[30, .16], [17, .24], [7, .5]].map(([w, o]) => `<path d="${WD.land}" fill="none" stroke="#a7d0d0" stroke-opacity="${o}" stroke-width="${w}" stroke-linejoin="round"/>`).join('');
+  s += `<path d="${WD.nb}" fill="#cbbb8d" stroke="#2a211a" stroke-width="1.2"/><text class="rl" transform="translate(12 330) rotate(-90)" style="font-size:15px">Terras vizinhas</text>`;
+  const SC2 = { sv: '#a5b986', ad: '#e5c582', cl: '#dba66c', mv: '#a9bac6', bm: '#bba8c9', vs: '#c0ca90', ic: '#dcb097' };
+  // a água é a camada de baixo; a terra vem por cima, recortada nas margens
+  s += `<path d="${WD.rf}" fill="#6fa6b2" stroke="#6fa6b2" stroke-width="1"/><path d="${WD.ld}" fill="none" stroke="#1f4a57" stroke-opacity=".5" stroke-width="1.6" transform="translate(.5 .8)"/>`;
+  s += '<g>' + WD.s.map(st => `<path class="uf" data-uf="${st.id}" d="${st.p}" fill="${SC2[st.id] || st.c}"><title>${esc(st.n)}</title></path>`).join('') + '</g><g pointer-events="none">';
+  s += WD.s.map(st => `<path class="ufo" data-ufo="${st.id}" d="${st.o}"/>`).join('');
+  s += `<image href="${WD.sh[0]}" x="${WD.sh[1]}" y="${WD.sh[2]}" width="${WD.sh[3]}" height="${WD.sh[4]}" preserveAspectRatio="none"/>`;
+  s += `<path d="${WD.bd}" fill="none" stroke="#2a211a" stroke-width="1.5" stroke-dasharray="5 2.6 1.2 2.6" stroke-linecap="round"/><g fill="none" stroke="#2f6b7b" stroke-width=".75" stroke-linecap="round">${WD.st.map(d => `<path d="${d}"/>`).join('')}</g><path d="${WD.bk}" fill="none" stroke="#285c6b" stroke-width=".7" stroke-linejoin="round"/>${pen(WD.co, 2.3, '#28434d')}`;
+  const near = (x, y, r) => nearRiver(WD.rv, x, y, 5) || WD.cities.some(c => Math.hypot(c.x - x, c.y - y) < r) || WD.s.some(q => Math.abs(q.tx - x) < 48 && Math.abs(q.ty - 4 - y) < 15);
+  s += WD.forest.filter(p => !near(p[0], p[1], 30)).sort((a, b) => a[1] - b[1]).map(([x, y], k) => `<use href="#h3${['', 'b', 'c', '', 'b'][k % 5]}" transform="translate(${x} ${y + 6}) scale(.74)"/>`).join('');
+  s += WD.mountains.filter(p => !near(p[0], p[1], 34)).sort((a, b) => a[1] - b[1]).map(([x, y], k) => { const z = 30 + (k * 7 % 5) * 3.4; return `<use href="#s-m_m${k % 3}" x="${(x - z / 2).toFixed(1)}" y="${(y + 8 - z * .9).toFixed(1)}" width="${z}" height="${(z * .94).toFixed(1)}"/>`; }).join('');
+  s += WD.dunes.filter(p => !near(p[0], p[1], 28)).map(([x, y], k) => `<use href="#s-m_du" x="${x - 13}" y="${y - 7}" width="${24 + k % 3 * 3}" height="14"/>`).join('');
+  s += WD.rn.map((n, k) => riverName('rn' + k, n, 'riv')).join('');
+  s += WD.towns.filter(t => !near(t.x, t.y, 40)).map(t => `<use href="#h0" transform="translate(${t.x} ${t.y + 4}) scale(.6)"/><text class="twn" x="${t.x + 8}" y="${t.y + 3}">${esc(t.n)}</text>`).join('');
+  s += WD.s.map(st => `<text class="rl" x="${st.tx}" y="${st.ty}">${esc(st.n)}</text>`).join('');
+  s += '<g class="srp"><use href="#s-m_srp" x="552" y="84" width="140" height="80.500"/></g>' + `<text class="wl" x="626" y="184" style="font-size:15px;letter-spacing:.03em">Aqui há vermes</text>`;
+  s += `<use href="#s-m_rosa" x="600" y="518" width="84" height="84"/><text x="642" y="517" text-anchor="middle" style="font:800 19px var(--tl);fill:#f1e6cc">N</text><use href="#s-m_faixa" x="423" y="-32" width="266" height="82"/><text x="556" y="10" text-anchor="middle" style="font:800 44px var(--tl);fill:#a83a30">${esc(WD.name)}</text></g>`;
+  for (const c of WD.cities) { const R = c.x > 460; s += `<g class="pin" data-sc="${c.id}" role="button" tabindex="0" aria-label="${esc(c.n)}"><circle class="ring" cx="${c.x}" cy="${c.y}" r="20"/><circle cx="${c.x}" cy="${c.y}" r="26" fill="transparent"/><use href="#s-ct_${c.id}" x="${c.x - 33}" y="${c.y - 35}" width="66" height="50.800"/><text x="${c.x}" y="${c.y + 28}" text-anchor="${R && c.x > 500 ? 'end' : 'middle'}">${esc(c.n)}</text></g>`; }
+  return s + '</svg>';
+}
+function paintBR() {
+  document.querySelectorAll('#br .pin').forEach(p => p.classList.toggle('on', p.dataset.sc === S.scn));
+  document.querySelectorAll('#br .ufo').forEach(p => p.classList.toggle('on', p.dataset.ufo === SUF[S.scn]));
+}
+function pickScn(id, zoom) {
+  if (!SCN.some(c => c.id === id)) return;
+  S.scn = id; paintBR(); updateHome();
+  if (zoom && brPZ) { const p = document.querySelector(`#br [data-uf="${SUF[id]}"]`); if (p) brPZ.fit(p.getBBox(), .9, 800); }
+}
+function brTap(t) {
+  if (!t) return;
+  const pin = t.closest && t.closest('[data-sc]'); if (pin) { pickScn(pin.dataset.sc, true); return; }
+  const uf = t.closest && t.closest('[data-uf]');
+  if (uf) {
+    const id = Object.keys(SUF).find(k => SUF[k] === uf.dataset.uf);
+    if (id) pickScn(id, true);
+    else { brPZ.fit(uf.getBBox(), .6, 700); const h = $('#brhint'); if (h) { h.textContent = 'Nenhuma campanha por aqui ainda. Escolha uma das cinco cidades.'; h.style.animation = 'none'; h.offsetWidth; h.style.animation = ''; } }
+  }
+}
+
+// ---------- mapa da cidade ----------
+const ICON = {
+  ubs: '<circle r="5" fill="#fff" stroke="#e5281c" stroke-width="1"/><path d="M-1 -3h2v2h2v2h-2v2h-2v-2h-2v-2h2z" fill="#e5281c"/>',
+  cmei: '<circle r="5" fill="#fff" stroke="#0d5c6e" stroke-width="1"/><path d="M-3 0l3-3 3 3v3h-6z" fill="#0d5c6e"/>',
+  escola: '<circle r="5" fill="#fff" stroke="#0d5c6e" stroke-width="1"/><path d="M-3 -2h6v4h-6z M-3 -2l3 -2 3 2" fill="#0d5c6e"/>',
+  feira: '<circle r="5" fill="#fff" stroke="#c98a2b" stroke-width="1"/><path d="M-3.5 1l3.5-4 3.5 4z M-2.5 1v2 M2.5 1v2" fill="#c98a2b" stroke="#c98a2b" stroke-width=".8"/>',
+  horta: '<circle r="5" fill="#fff" stroke="#3e8e5a" stroke-width="1"/><path d="M-2 3c0-4 2-6 5-6c0 3-2 5-5 6z" fill="#3e8e5a"/>',
+  poco: '<circle r="5" fill="#fff" stroke="#0d5c6e" stroke-width="1"/><circle r="2.4" fill="none" stroke="#0d5c6e" stroke-width="1.2"/>',
+  lab: '<circle r="5" fill="#fff" stroke="#7a4fb0" stroke-width="1"/><path d="M-1 -3.5h2v2l2 4h-6l2-4z" fill="#7a4fb0"/>',
+  praca: '<circle r="5" fill="#fff" stroke="#3e8e5a" stroke-width="1"/><circle cy="-1" r="2.6" fill="#3e8e5a"/><path d="M0 1v3" stroke="#3e8e5a" stroke-width="1.2"/>',
+  clube: '<circle r="5" fill="#fff" stroke="#0d5c6e" stroke-width="1"/><path d="M-3.5 0q1.75-1.6 3.5 0t3.5 0M-3.5 2.4q1.75-1.6 3.5 0t3.5 0" fill="none" stroke="#0d5c6e" stroke-width="1"/>',
+  dunas: '<circle r="5" fill="#fff" stroke="#c9a15a" stroke-width="1"/><path d="M-4 2q2-4 4 0q2-3 4 0z" fill="#c9a15a"/>',
+  ete: '<circle r="5.5" fill="#0d5c6e" stroke="#fff" stroke-width="1"/><path d="M0 -3c2 2.5 2.5 3.5 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1 .5-2 2.5-4.5z" fill="#fff"/>'
+};
+function citySVG(id) {
+  const c = sc(id), D = CT(id), [W, H] = D.vb, X = D.deco;
+  let s = `<svg id="city" viewBox="0 0 ${W} ${H}" role="group" aria-label="Mapa de ${esc(c.n)} com ${D.R.length} zonas">`;
+  s += `<defs>${houseDefs()}${SP.map(p => `<g id="t-${p.id}">${ART.CR[p.id]('tk' + p.id)}</g>`).join('')}${ROLES.map(r => `<g id="p-${r.id}">${ART.heroG(r.id)}</g>`).join('')}<clipPath id="ppc"><path d="M8 100V44C8 -8 92 -8 92 44V100Z"/></clipPath>
+  <filter id="rgh" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter></defs>`;
+  // de baixo para cima: água, sombra da margem, terra recortada, zonas, relevo, divisas
+  s += `<rect x="${-W}" y="${-H}" width="${3 * W}" height="${3 * H}" fill="#86b3ba"/>` + D.dp.map((d, k) => `<path d="${d}" fill="${['#74a3ad', '#64939f'][k]}"/>`).join('');
+  s += `<path d="${D.ld}" fill="none" stroke="#1f4a57" stroke-opacity=".42" stroke-width="9" stroke-linejoin="round" transform="translate(2.5 4)"/><path d="${D.ld}" fill="#dccb9f"/>`;
+  s += '<g id="bzs">' + D.R.map((r, i) => `<g class="bz" data-b="${i}" tabindex="0" role="button" style="--i:${i}"><path class="fp" d="${r.d}"/></g>`).join('') + '</g><g class="hou">';
+  s += `<path d="${D.vg}" fill="#7d9a55" opacity=".34"/>` + INK.go(X.parks.map(d => `<path d="${d}" fill="#8fae6c" fill-opacity=".85" stroke="#2a211a" stroke-width="2.600"/>`).join(''), MK).all;
+  s += `<image href="${D.sh[0]}" x="${D.sh[1]}" y="${D.sh[2]}" width="${D.sh[3]}" height="${D.sh[4]}" preserveAspectRatio="none"/>`;
+  s += `<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${X.hills[0]}" stroke="#7a5426" stroke-opacity=".26" stroke-width="1.1"/><path d="${X.hills[1]}" stroke="#7a5426" stroke-opacity=".42" stroke-width="1.7"/>
+  <path d="${D.cx}" stroke="#8c7a55" stroke-width="2" stroke-dasharray="14 6 3 6"/><path d="${D.bl}" stroke="#2a211a" stroke-opacity=".3" stroke-width="1.5"/>
+  <path d="${X.roads.join('')}" stroke="#7d6137" stroke-opacity=".7" stroke-width="3.2" stroke-dasharray="11 8"/>
+  ${pen(D.bd, 5)}${pen(D.ou, 6.4)}
+  <g stroke="#3b7484">${X.st.map(q => `<path d="${q[0]}" stroke-width="1.7"/><path d="${q[1]}" stroke-width="3"/>`).join('')}</g><path d="${D.bk[0]}" stroke="#285c6b" stroke-width="2.3"/></g>`;
+  s += X.towns.filter(t => t.x > 10 && t.x < W - 130 && t.y > 30).map(t => `<use href="#h0" transform="translate(${t.x} ${t.y}) scale(1.5)"/><text x="${t.x + 20}" y="${t.y + 3}" style="font:20px var(--bd);fill:#5d4d33">${esc(t.n)}</text>`).join('');
+  s += X.isl.map(q => `<path d="${q[0]}" fill="#c9bd86" stroke="#2a211a" stroke-width="2.4"/>` + (q[3] > 40 ? [-.24, 0, .2].map((k, n) => `<use href="#h3" transform="translate(${(q[1] + k * q[3]).toFixed(0)} ${q[2] + 5 + n % 2 * 3}) scale(1)"/>`).join('') : '')).join('');
+  s += X.waves.filter(q => !X.isl.some(e => Math.hypot(e[1] - q[0], e[2] - q[1]) < e[3] * .7)).map(([x, y]) => `<path d="M${x - 16},${y}q8-8 16 0t16 0" fill="none" stroke="#dcebe6" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>`).join('');
+  s += INK.go(X.br.map(([x, y, a, l]) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M${-l / 2} 0H${l / 2}" stroke="#e6d5a8" stroke-width="9"/><path d="M${-l / 2 - 4} -9L${-l / 2 + 2} -5H${l / 2 - 2}L${l / 2 + 4} -9M${-l / 2 - 4} 9L${-l / 2 + 2} 5H${l / 2 - 2}L${l / 2 + 4} 9" fill="none" stroke="#2a211a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`).join(''), MK).all;
+  if (D.wl) s += `<text class="wl" x="${D.wl[1]}" y="${D.wl[2]}" transform="rotate(${D.wl[3]} ${D.wl[1]} ${D.wl[2]})" style="font-size:${(D.wl[4] || 22) * 1.15}px;letter-spacing:.05em">${esc(D.wl[0].toLowerCase().replace(/(^|\s)(?!d[aeo]s?\s)\S/g, m => m.toUpperCase()))}</text>`;
+  s += riverName('crn', X.rn, 'riv2');
+  s += houses(D, id) + '</g>';
+  const rl = D.roles, poi = [];
+  D.R.forEach((r, i) => { const ic = []; if (rl.poco === i) ic.push(['horta', ''], ['poco', '']); if (rl.cmei === i) ic.push(['cmei', 'CMEI']); if (rl.feira === i) ic.push(['feira', 'feira livre']); if (rl.lab === i) ic.push(['lab', 'laboratório']); if (rl.clube === i) ic.push(['clube', 'clube']);
+    const nm = (rl.poco === i ? ['hortas e poços'] : []).concat(ic.map(p => p[1]).filter(Boolean)).join(', ');
+    if (ic.length) poi.push(`<g data-poi="${i}">${ic.map((p, k) => `<use href="#s-m_${p[0]}" x="${r.lx + (k - (ic.length - 1) / 2) * 50 - 26}" y="${r.ly - 76}" width="52" height="52"/>`).join('')}<text class="pl" transform="translate(${r.lx} ${r.ly - 82}) scale(3)">${esc(nm)}</text></g>`); });
+  s += '<g class="poi">' + poi.join('') + '</g>';
+  s += `<g pointer-events="none" transform="translate(150 712)"><use href="#s-m_faixa" x="-162" y="-49" width="324" height="100"/><text y="3" text-anchor="middle" textLength="${Math.min(232, c.n.length * 19)}" lengthAdjust="spacingAndGlyphs" style="font:800 42px var(--tl);fill:#a83a30">${esc(c.n)}</text></g>`;
+  return s + '<g id="dyn"></g><g id="lbl" pointer-events="none"></g></svg>';
+}
+function layerInfo(P, b, i) {
+  const q = N(b.q[0]) + N(b.q[1]) + N(b.q[2]);
+  switch (S.layer) {
+    case 'e': return [lerp('#b98a5c', '#86b5cc', N(b.e) / 100), 'esgoto ' + N(b.e) + '%'];
+    case 'f': return [lerp('#efe2c2', '#d9824a', N(b.c) / 100), 'confiança ' + N(b.c) + '%'];
+    case 'c': return [lerp('#efe2c2', '#a87f4f', N(b.d) / 100), 'cães soltos ' + N(b.d) + '%'];
+    case 'x': { let m = -1; for (const s of ['asc', 'tri', 'anc', 'str']) if (b.m[s]) m = Math.max(m, N(b.m[s][0])); return m < 0 ? ['#a9a08c', 'terra incógnita'] : [lerp('#efe2c2', '#9a7cba', m / 35), 'geo-helmintos ' + m + '%']; }
+    default: return [lerp('#efe2c2', '#cf6152', (N(b.q[0]) / 35 + N(b.q[1]) / 28 + N(b.q[2]) / 16) / 3), q + ' queixas/mês'];
+  }
+}
+const LGD = {
+  q: ['linear-gradient(90deg,#efe2c2,#cf6152)', 'poucas a muitas queixas'],
+  e: ['linear-gradient(90deg,#b98a5c,#86b5cc)', 'sem rede a com rede de esgoto'],
+  f: ['linear-gradient(90deg,#efe2c2,#d9824a)', 'pouca a muita confiança do povo'],
+  c: ['linear-gradient(90deg,#efe2c2,#a87f4f)', 'poucos a muitos cães soltos'],
+  x: ['linear-gradient(90deg,#a9a08c 0 22%,#efe2c2 22%,#9a7cba)', 'sem exame, depois maior geo-helminto medido']
+};
+function paintCity(P) {
+  const svg = $('#city'); if (!svg || !P || !P.B) return;
+  let lbl = '', dyn = ''; const tk = tokens(P);
+  const T = (x, y, k) => `transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})"`;
+  P.B.forEach((b, i) => {
+    const g = svg.querySelector(`.bz[data-b="${i}"]`); if (!g) return;
+    const [col, met] = layerInfo(P, b, i), z = RG(P, i), x = z.lx, y = z.ly;
+    g.querySelector('.fp').style.fill = col;
+    const on = i === S.sel; if (on && !g.classList.contains('on')) g.parentNode.appendChild(g);
+    g.classList.toggle('on', on);
+    g.setAttribute('aria-label', `${nmOf(P, i)}: ${met}${b.u ? ', surto' : ''}`);
+    lbl += `<text class="bn" x="${x}" y="${y}">${esc(shortN(nmOf(P, i)))}</text><text class="bs" x="${x}" y="${y + 24}">${P.rk && P.rk.includes(i) ? `<tspan class="rk">${P.rk.indexOf(i) + 1}º risco</tspan> · ` : ''}${esc(met)}</text>`;
+    const hit = SP.filter(s => b.m[s.id] && N(b.m[s.id][0]) > 0).sort((p, q) => b.m[q.id][0] - b.m[p.id][0]).slice(0, 4), ex = Object.keys(b.m).length;
+    const list = hit.length ? hit.map(s => `<circle r="20" fill="#f8efd9" stroke="#2a211a" stroke-width="2.6"/><use href="#t-${s.id}" transform="translate(-15 -15) scale(.25)"/>`) : [ex ? '<circle r="15" fill="#d9e6c4" stroke="#2a211a" stroke-width="2.4"/><path d="M-6 0l4 5l8-10" fill="none" stroke="#4d7230" stroke-width="4" stroke-linecap="round"/>' : '<circle r="15" fill="#3a3026" stroke="#2a211a" stroke-width="2.4"/><text y="7" text-anchor="middle" style="font:800 23px var(--tl);fill:#e2b33f">?</text>'];
+    if (b.w) list.push(INK.go('<path d="M-17 13L0 -17L17 13Z" fill="#e2b33f" stroke="#2a211a" stroke-width="3" stroke-linejoin="round"/><path d="M-5 8V1M5 8V1M-8 1H8" stroke="#2a211a" stroke-width="3"/>', MK).all);
+    if (b.p) list.push(`<circle r="20" fill="#f6dcae" stroke="#2a211a" stroke-width="2.6"/><g transform="translate(-15 -15) scale(.47)" stroke="#2a211a" stroke-width="3.4" stroke-linejoin="round">${ART.actG('mup')}</g>`);
+    if (b.f) list.push(INK.go('<path d="M-17 13V-7L-12 -13L-7 -7V13ZM-5 13V-7L0 -13L5 -7V13ZM7 13V-7L12 -13L17 -7V13Z" fill="#a9763e" stroke="#2a211a" stroke-width="2.4" stroke-linejoin="round"/>', MK).all);
+    if (i === CT(P.ci).roles.ete[0] && (P.t >= 8 || P.ph === 'end')) list.push('<use href="#s-m_ete" x="-24" y="-26" width="48" height="48"/>');
+    const gp = Math.min(43, 200 / list.length);
+    list.forEach((q, k) => dyn += `<g ${T(x + (k - (list.length - 1) / 2) * gp, y + 55, 1)}>${q}</g>`);
+    const top = tk[i].map(r => [r]); if (b.u) top.unshift(null);
+    const po = svg.querySelector(`[data-poi="${i}"]`); if (po) po.style.display = top.length ? 'none' : '';
+    if (b.u) dyn += `<g ${T(x - (top.length - 1) / 2 * 46, y - 66, 1)}><g class="${b.u[1] ? '' : 'sus'}"><path d="${BURST}" fill="${b.u[1] ? '#e2b33f' : '#d3352a'}" stroke="#2a211a" stroke-width="3" stroke-linejoin="round"/><text y="12" text-anchor="middle" style="font:800 38px var(--tl);fill:#fff6e2;stroke:#2a211a;stroke-width:4px;paint-order:stroke">!</text></g></g>`;
+    tk[i].forEach((r, k) => dyn += `<g class="mk" ${T(x + (k + (b.u ? 1 : 0) - (top.length - 1) / 2) * 46, y - 62, 1)}><ellipse cy="2" rx="19" ry="5" fill="#2a211a" opacity=".35"/><g transform="translate(-23 -46) scale(.46)"><path d="M8 100V44C8 -8 92 -8 92 44V100Z" fill="${RC[r]}" stroke="#2a211a" stroke-width="7"/><g clip-path="url(#ppc)"><use href="#p-${r}"/></g><path d="M8 100V44C8 -8 92 -8 92 44V100Z" fill="none" stroke="#e2b33f" stroke-width="5"/></g></g>`);
+  });
+  $('#lbl').innerHTML = lbl; $('#dyn').innerHTML = dyn;
+  document.querySelectorAll('.lay button').forEach(x => { x.classList.toggle('on', x.dataset.l === S.layer); x.setAttribute('aria-pressed', x.dataset.l === S.layer); });
+  const l = LGD[S.layer]; $('#lgd').innerHTML = `<span><i style="background:${l[0]}"></i>${l[1]}</span><span>“?”: nenhum exame feito</span><span>medalhões: parasitos já encontrados ali</span>`;
+}
+function cityTap(t) { const g = t && t.closest && t.closest('[data-b]'); if (g) pickB(+g.dataset.b); }
+function focusB(i) { const g = document.querySelector(`#city .bz[data-b="${i}"] .fp`); if (g && cityPZ) cityPZ.fit(g.getBBox(), .3, 700); }
+function splash(P) {
+  const el = $('#splash'); if (!el || P.ph === 'end') return;
+  el.innerHTML = `<div><small>Mês ${P.t + 1} de 12</small><h2>${MONTHS[P.t]}</h2><p>${esc(evTxt(EV[P.t].n, P))}</p></div>`;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
+
+// ---------- painéis ----------
+function bairroPanel(P, i) {
+  const b = P.B[i], rg = RG(P, i), tg = tagsOf(P.ci, i);
+  const bar = (l, v, c) => `<div class="br"><span>${l}</span><div class="bt"><i style="width:${N(v)}%;background:${c}"></i></div><b>${N(v)}%</b></div>`;
+  let sur = '';
+  if (b.u) sur = `<p class="sur">${b.u[4] ? 'Surto não notificado no prazo' : 'Surto de diarreia aguda'} · ${b.u[1] ? 'notificado' : 'ainda não notificado'}${b.u[2] && b.u[3] >= 0 ? ' · fonte: ' + SRC[b.u[3]] + ' (<i>' + (b.u[0] ? 'Cryptosporidium' : 'Giardia') + '</i>)' : ''}</p>`;
+  const exs = SP.map(s => { const m = b.m[s.id], kn = (P.bs || []).includes(s.id); return `<div class="${kn ? '' : 'no'}">${ART.creature(s.id)}${m ? `<b>${N(m[0])}%</b>` : '<b>?</b>'}${kn || m ? `<i>${s.sh}</i><br>` : ''}${m ? esc(MET[m[2]].n.split(' (')[0]) + (m[3] === 3 ? ' ×3' : '') + ', ' + MONTHS[m[1]].slice(0, 3).toLowerCase() : 'sem exame'}</div>`; }).join('');
+  return `<div class="card bp"><h2 class="rib" style="--rc:#4f7fa8">Ficha da zona</h2><div class="bph"><div><h3>${esc(shortN(nmOf(P, i)))}</h3><p class="mut" style="margin:0">${esc(rg.zone)}${tg.length ? ' · ' + tg.join(', ') : ''}</p></div><button class="b2" data-do="focus">Ver no mapa</button></div>${sur}
+  <div class="cf"><span class="cfi">${icon('heart', 34)}</span><div>${bar('Confiança', b.c, '#b5443a')}<p>${b.p ? 'Há multiplicadores: os hábitos crescem sozinhos aqui.' : b.c >= 45 ? 'Já dá para formar multiplicadores.' : 'Com 45%, dá para formar multiplicadores.'} Remédio, obras e cuidado com os cães rendem ${(k => k === 0 ? 'o normal' : (k > 0 ? '+' : '−') + Math.abs(k) + '%')(Math.round((E.trustK(N(b.c) / 100) - 1) * 100))}.</p></div></div>
+  <h4>O que os exames revelaram</h4><div class="exs">${exs}</div>
+  <div class="cols"><div><h4>Queixas nas UBS neste mês</h4><div class="qs"><div><b>${N(b.q[0])}</b>diarreia</div><div><b>${N(b.q[1])}</b>anemia</div><div><b>${N(b.q[2])}</b>dermatite e bicho-geográfico</div></div></div>
+  <div><h4>Defesas da zona</h4>${bar('Esgoto', b.e, '#4f7fa8')}${bar('Mãos lavadas', b.h, '#c9772e')}${bar('Calçados', b.s, '#c9772e')}${bar('Verduras limpas', b.v, '#c9772e')}</div></div>
+  <div class="cols"><div><p class="kv"><span>Água</span><b>${AGUA[b.a]}</b></p><p class="kv"><span>Praças</span><b>${b.f ? 'cercadas, areia trocada' : 'abertas a animais'}</b></p></div><div><p class="kv"><span>Cães soltos</span><b>${N(b.d)}%</b></p><p class="kv"><span>Cães parasitados</span><b>${b.D == null ? 'sem exame' : N(b.D) + '%'}</b></p><p class="kv"><span>Areia contaminada</span><b>${b.S == null ? 'sem análise' : N(b.S) + '%'}</b></p></div></div>
+  <details class="bzl"><summary>${rg.bz.length} bairro${rg.bz.length > 1 ? 's' : ''} nesta zona</summary><p>${rg.bz.map(x => esc(x.n)).join(', ')}</p></details></div>`;
+}
+function picker(role, pl, P, aut) {
+  let s = `<div style="--rc:${RC[role]}"><div class="deck">`;
+  s += ACT.filter(x => x.r === role).map((A, k) => { const on = pl && pl.a === A.id, lo = A.id === 'cop' ? E.cost({ a: 'cop', m: 0 }, P.tl) + '–' + E.cost({ a: 'cop', m: 4, k: 1 }, P.tl) : E.cost({ a: A.id }, P.tl); return `<label class="ac${on ? ' on' : ''}" style="animation-delay:${k * 60}ms"><input type="radio" name="ac-${role}" data-role="${role}" value="${A.id}" ${on ? 'checked' : ''} ${pl && pl.q && !on ? 'disabled' : ''}><span class="an">${A.n}</span>${ART.act(A.id, 76)}<span class="ad">${A.d}</span><span class="cost" title="custo em moedas">${icon('coin', 21)}${lo}</span></label>`; }).join('') + '</div>';
+  if (pl && pl.a === 'cop') {
+    const m = MET[pl.m ?? 1];
+    s += `<div class="opt"><label>Método <select data-k="m" data-role="${role}" ${pl.q ? 'disabled' : ''}>${MET.map((x, i) => `<option value="${i}" ${(pl.m ?? 1) == i ? 'selected' : ''}>${x.n} (${E.cost({ a: 'cop', m: i }, P.tl)})</option>`).join('')}</select></label><p>${m.d}</p>${m.id !== 'eli' ? `<label class="ck"><input type="checkbox" data-k="k" data-role="${role}" ${pl.q ? 'disabled' : ''} ${pl.k ? 'checked' : ''}> 3 amostras por pessoa (+1 moeda)</label>` : ''}</div>`;
+    const cst = E.cost(pl, P.tl);
+    s += pl.q ? `<div class="opt bdone">${ART.die(pl.q)}<p><b>Exame feito na bancada.</b> Vale ${pl.q} no lugar da rolagem. O método e a zona ficam fechados até o fim do mês.</p></div>` : aut ? '' : `<div class="opt bgo"><p><b>Você mesmo faz o exame?</b> Monte, leia a lâmina e emita o laudo. A sua técnica vale no lugar do dado, de 4 a 20.</p><button class="b2" data-do="bench" ${cst > P.bu ? 'disabled' : ''}>Ir para a bancada</button></div>`;
+  }
+  if (pl && ['mao', 'cal', 'ver'].includes(pl.a)) {
+    const z = P.B[pl.b] || P.B[0], san = E.habK({ agua: z.a, esg: z.e / 100 }, pl.a);
+    s += pl.q ? `<div class="opt bdone">${ART.die(pl.q)}<p><b>Roda feita.</b> Vale ${pl.q} no lugar da rolagem. A ação e a zona ficam fechadas até o fim do mês.</p></div>` : aut ? '' : `<div class="opt bgo"><p><b>Você mesmo conduz a roda?</b> Escute os moradores, monte a ação com eles e feche o combinado. Vale de 4 a 20 no lugar do dado e dá mais confiança.</p><button class="b2" data-do="roda" ${E.cost(pl, P.tl) > P.bu ? 'disabled' : ''}>Abrir a roda</button></div>`;
+    if (san < 1) s += `<p class="cnd">${pl.a === 'mao' ? 'Aqui a água não é tratada' : 'Aqui o esgoto corre perto das hortas'}: o hábito rende ${Math.round(san * 100)}%. Com a Domadora de Águas na mesma zona, rende por inteiro.</p>`;
+  }
+  if (pl && pl.a === 'mup') { const z = P.B[pl.b] || P.B[0]; s += `<p class="cnd${z.p || z.c < 45 ? '' : ' y'}">${z.p ? 'Esta zona já tem multiplicadores. Escolha outra.' : z.c < 45 ? `A confiança aqui está em ${z.c}%. Faça uma roda antes: é preciso 45%.` : `Confiança em ${z.c}%: já há gente querendo ajudar.`}</p>`; }
+  if (pl && pl.a && ['aps', 'san', 'vet'].includes(role) && needsB(pl.a) && !['clo', 'fil', 'are', 'cfe'].includes(pl.a)) { const z = P.B[pl.b] || P.B[0], k = Math.round((E.trustK(z.c / 100) - 1) * 100); if (k) s += `<p class="cnd${k > 0 ? ' y' : ''}">Confiança de ${z.c}% na zona: esta ação rende ${k > 0 ? '+' : '−'}${Math.abs(k)}%.${k < 0 ? ' A Contadora de Causos pode mudar isso.' : ''}</p>`; }
+  if (pl && pl.a && needsB(pl.a)) s += `<div class="opt"><label>Zona <select data-k="b" data-role="${role}" ${pl.q ? 'disabled' : ''}>${P.B.map((d, i) => `<option value="${i}" ${pl.b == i ? 'selected' : ''}>${esc(nmOf(P, i))}</option>`).join('')}</select></label><p>Ou toque na zona no mapa: ${CL[role].e} vai até lá.</p></div>`;
+  if (pl && pl.a) s += `<p class="tot">Custo: ${E.cost(pl, P.tl)} ${E.cost(pl, P.tl) === 1 ? 'moeda' : 'moedas'}</p>`;
+  return s + '</div>';
+}
+function meters(P, prev) {
+  return `<div class="hud"><div class="hpw">${icon('heart', 38)}<div class="hp"><i style="width:${N(P.sc)}%"></i><em style="left:70%"></em><span><span id="scn" style="position:static">${prev == null ? N(P.sc) : prev}</span> / 100</span></div><small>Saúde da cidade. Meta em dezembro: 70</small></div><div class="coin">${icon('coin', 38)}<div><b>${N(P.bu)}</b> moedas<br><small>+${N(P.in)} por mês</small></div></div>
+  <ol class="trk" aria-label="Mês ${Math.min(N(P.t) + 1, 12)} de 12">${MONTHS.map((m, i) => `<li class="${i < P.t ? 'dn' : i === P.t ? 'nw' : ''}"><span>${i <= P.t ? ART.ev(i, 27) : '?'}</span>${m.slice(0, 3).toLowerCase()}</li>`).join('')}</ol></div>`;
+}
+function tween(el, a, b) {
+  if (!el || a === b || RM.matches) { if (el) el.textContent = b; return; }
+  const t0 = performance.now();
+  const k = now => { const u = Math.max(0, Math.min(1, (now - t0) / 900)); el.textContent = Math.round(a + (b - a) * (1 - (1 - u) ** 3)); if (u < 1) requestAnimationFrame(k); };
+  requestAnimationFrame(k);
+}
+function evCard(P) {
+  if (P.ph !== 'play') return '';
+  const e = EV[P.t];
+  return `<div class="ev anim"><h2 class="rib" style="--rc:#4a3d33">${MONTHS[P.t]} em ${esc(sc(P.ci).n)}</h2><div class="evb"><span class="md">${ART.ev(P.t, 66)}</span><div><h3>${esc(evTxt(e.n, P))}</h3><p>${esc(evTxt(e.d, P))}</p></div></div><p class="evc">${e.c}</p><div class="say">${ART.dog()}<p>${esc(dogTip(P))}</p></div></div>`;
+}
+function logCard(P, fresh) {
+  return `<div class="card lg2"><h2 class="rib" style="--rc:#4a3d33">Diário da campanha</h2><ol>${P.L.slice().reverse().map((x, i) => `<li class="${fresh && i < 4 ? 'nw' : ''}" style="animation-delay:${i * 60}ms">${esc(x)}</li>`).join('')}</ol>${P.rk ? `<p class="mut" style="margin:8px 0 0">Último mapa de risco: ${P.rk.map(i => esc(shortN(nmOf(P, i)))).join(', ')}.</p>` : ''}</div>`;
+}
+function players() {
+  const me = S.mode === 'host' && S.role ? [{ peer: 'eu', presence: { r: 'p', n: S.name, ro: S.role, a: S.act } }] : [];
+  return me.concat(peers.filter(p => p.presence && (p.presence.r === 'p' || (S.mode === 'player' && p.presence.r === 'h' && p.presence.ro)))).map(p => {
+    const pr = p.presence, ro = ROLES.some(r => r.id === pr.ro) ? pr.ro : null;
+    let a = pr.a;
+    if (!a || typeof a !== 'object' || !ACT.some(x => x.id === a.a && x.r === ro)) a = null;
+    else a = { t: I(a.t, -1, 12), a: String(a.a), b: I(a.b, 0, 15), m: I(a.m, 0, 6), k: a.k ? 1 : 0, q: ['cop', 'mao', 'cal', 'ver'].includes(a.a) ? I(a.q, 0, 20) : 0 };
+    const tp = typeof pr.tp === 'string' && ro && pr.tp.slice(0, 3) === ro && /^[a-z]{3}[0-2]$/.test(pr.tp) ? pr.tp : null;
+    return { peer: p.peer, n: String(pr.n || 'Sem nome').slice(0, 24), ro, a, tp };
+  });
+}
+function soloPanel(P) {
+  const c = autoCoins(P), n = ROLES.filter(r => !S.au[r.id] && S.plan[r.id] && S.plan[r.id].a).length, me = ROLES.filter(r => !S.au[r.id]).length, r = S.tab, au = S.au[r];
+  return `<div class="card"><h2 class="rib">Plano de ${MONTHS[P.t]}</h2><p style="margin:0">Uma ação por personagem. ${me ? `${n} de ${me} com missão${me < 6 ? `, ${6 - me} pelo jogo` : ''}` : 'O jogo conduz os seis'}. ${c.left < 0 ? `<span class="bad">Faltam ${-c.left} moedas</span>: as últimas ações não acontecem.` : `Sobram ${c.left} moedas.`}</p>
+  ${partyRow(P, { plan: 1 })}<div class="auS"><button class="b2" data-do="${au ? 'autome' : 'auto'}">${au ? 'Assumir este personagem' : 'Deixar este com o jogo'}</button>${me === 6 || me === 0 || au ? `<button class="b2" data-do="only">Conduzir só este</button>` : ''}${me < 6 ? '<button class="b2" data-do="allme">Conduzir os seis</button>' : ''}</div>
+  ${whoCard(P, r)}${au ? `<p class="note">O jogo faz o básico: a ação dele rende ${Math.round(E.AUTO * 100)}%. A de uma pessoa rende inteira.</p>` + autoList(P, r) : (pendP(P, r) ? talCards(P, r) : '') + picker(r, S.plan[r], P)}
+  <button class="go w" data-do="solores">Rolar os dados de ${MONTHS[P.t]}</button></div>`;
+}
+function hostPanel(P) {
+  const ps = players(), pr = ps.filter(p => p.ro), ready = pr.filter(p => p.a && p.a.t === P.t).length, kp = keptActs(P), c = autoCoins(P), au = autoList(P);
+  const li = ps.map(p => { const r = ROLES.find(x => x.id === p.ro), ok = p.a && p.a.t === P.t; return `<li>${r ? pt(r.id) : '<span></span>'}<span>${esc(p.n)}<small>${r ? CL[r.id].e : 'escolhendo personagem'}${ok ? ': ' + esc(short(p.a, P)) : ''}</small></span><span class="dot${ok ? ' r' : ''}">${ok ? 'pronto' : 'pensando…'}</span></li>`; }).join('')
+    + kp.map(a => `<li>${pt(a.r)}<span>${esc(a.n)}<small>Perdeu a conexão. A missão enviada continua valendo: ${esc(short(a, P))}</small></span><span class="dot">fora do ar</span></li>`).join('');
+  return `${S.role ? myTurn(P) : ''}<div class="card"><h2 class="rib">Equipe em ${MONTHS[P.t]}</h2><p class="mut">Sala ${esc(S.code)}. Quem chegar agora ainda pode entrar.</p><ul class="pl2">${li || '<li style="display:block">Ninguém na sala agora. O jogo conduz os seis.</li>'}</ul>
+  ${au ? `<h3 class="auT">O jogo conduz quem falta</h3><p class="note">Estas são propostas. O grupo pode trocar qualquer uma. A ação feita pelo jogo rende ${Math.round(E.AUTO * 100)}%; a de uma pessoa rende inteira.</p>${au}` : ''}
+  <p class="cnd${c.left < 0 ? '' : ' y'}">Pessoas: ${c.h} moedas. ${au ? `Jogo: ${c.a}. ` : ''}${c.left < 0 ? `Faltam ${-c.left}: as últimas ações não acontecem.` : `Sobram ${c.left}.`}</p>
+  <button class="go w" data-do="hostres">Rolar os dados (${ready} de ${pr.length} prontos)</button><p class="note">Discutam em voz alta antes de rolar: as moedas são de todos, e as pessoas gastam primeiro.</p>
+  ${S.role ? '<button class="b2" data-do="hdrop">Largar meu personagem</button>' : S.pk ? `<h3 class="auT">Jogar também neste aparelho</h3>${roleCards(true)}` : '<button class="b2" data-do="hplay">Jogar também neste aparelho</button>'}</div>`;
+}
+function playerPanel(P) {
+  const r = ROLES.find(x => x.id === S.role), off = S.hostOk === false ? '<p class="cnd">O aparelho do anfitrião saiu do ar. Quando ele voltar, a partida continua daqui.</p>' : '';
+  if (!r) return `${off}<div class="card"><h2 class="rib" style="--rc:#3f8c86">Escolha seu personagem</h2>${roleCards(true)}</div>`;
+  const au = autoList(P);
+  return `${off}${myTurn(P)}${au ? `<div class="card auC"><h2 class="rib" style="--rc:#4a3d33">O jogo conduz quem falta</h2><p class="note">Para trocar uma proposta, peçam no aparelho do anfitrião.</p>${au}</div>` : ''}`;
+}
+function roleCards(pick) {
+  const ps = pick ? players() : [];
+  return `<div class="roles">${ROLES.map((r, k) => { const n = ps.filter(p => p.ro === r.id).length, on = pick && S.role === r.id, tag = pick ? 'button' : 'div'; return `<${tag} class="rc" ${pick ? `data-pick="${r.id}" aria-pressed="${on}"` : ''}${on ? ' data-on' : ''}>${pt(r.id)}<h3>${CL[r.id].e}</h3><span class="se">${r.n}</span><p>${pick ? r.d : CL[r.id].t}</p>${pick ? `<span class="tk">${on ? 'é você' : n ? n + (n > 1 ? ' pessoas' : ' pessoa') : S.scr === 'game' ? 'pelo jogo' : 'livre'}</span>` : ''}</${tag}>`; }).join('')}</div>`;
+}
+function endPanel(P) {
+  const win = P.win, cn = esc(sc(P.ci).n);
+  const hs = (P.hs || []).map((v, i) => `<div class="hb"><i style="height:${N(v)}%;animation-delay:${i * 70}ms" class="${v >= 70 ? 'ok' : ''}"></i><span>${i === 0 ? 'início' : i % 2 ? '' : MONTHS[i - 1].slice(0, 3).toLowerCase()}</span></div>`).join('');
+  const les = (P.les || []).map(k => { const l = LES[k]; return `<div><h4>${l[0]}</h4><p>${l[1]}</p><p>${l[2].map(i => REFS[i][1] ? `<a href="${REFS[i][1]}" target="_blank" rel="noopener">${esc(REFS[i][0].split('.')[0])}</a>` : esc(REFS[i][0].split('.')[0])).join(' · ')}</p></div>`; }).join('');
+  const tr = P.tr ? `<h3>O que se escondia na sombra</h3><p class="mut">Prevalência real no fim do ano; embaixo, a última medida da equipe. Em vermelho, o que ninguém mediu.</p><div class="scroll"><table class="tr"><thead><tr><th>Zona</th>${SP.map(s => `<th>${s.sh}</th>`).join('')}</tr></thead><tbody>${P.B.map((b, i) => `<tr><td>${esc(shortN(nmOf(P, i)))}</td>${SP.map((s, j) => { const m = b.m[s.id]; return `<td class="${m ? '' : 'miss'}"><b>${N(P.tr[i][j])}%</b><span>${m ? N(m[0]) + '%' : 'não medido'}</span></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const ti = P.sc >= 82 ? 'Guardiões de ' + cn : win ? 'Vigilantes de ' + cn : P.sc >= 45 ? 'Aprendizes de campo' : 'Recrutas da próxima campanha';
+  return `<div class="card end"><h2 class="rib" style="--rc:${win ? '#5f8a3c' : '#b5443a'}">Fim da campanha</h2>
+  <div class="fv"><span class="big${win ? ' w' : ''}" id="bigsc">0</span><div><h2>${win ? cn + ' respira melhor' : 'Os parasitos venceram este ano'}</h2><p>A meta era 70. A equipe termina com o título de ${ti}, ${(P.bs || []).length} de 7 criaturas identificadas e ${(P.rl || []).length} de ${E.RELS.length} relíquias.</p></div></div>
+  ${partyRow(P, {})}<div class="hs"><div class="goal" style="bottom:70%">meta</div>${hs}</div>
+  <h3>O que este ano ensinou</h3><div class="les">${les}</div>${tr}<h3>Relíquias</h3>${relShelf(P)}
+  <div class="row">${S.mode !== 'player' ? `<button class="go" data-do="again">Jogar de novo em ${cn}</button>` : '<p class="note">Aguarde o anfitrião começar outra campanha.</p>'}<button class="b2" data-do="home">Escolher outra cidade</button></div></div>`;
+}
+
+function nearRiver(rv, x, y, m) { return rv.some(r => r.c.some(q => Math.hypot(q[0] - x, q[1] - y) < q[2] + m)); }
+function riverName(id, n, cls, st) { return n ? `<path id="${id}" d="${n.d}" fill="none"/><text class="${cls}" ${st ? `style="${st}"` : ''}><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(n.n)}</textPath></text>` : ''; }
+const MK = { st: 3, wob: .5, hs: 5.5, hw: 1.3, amin: 300 };
+function pen(d, w, c) { return INK.go(`<path d="${d}" fill="none" stroke="${c || '#2a211a'}" stroke-width="${w}"/>`, { st: w * 1.6, wob: 0, hatch: 0, shade: 0, ca: 1.25, tap: 2, min: .3 }).all; }
+function houseDefs() {
+  const h = (id, n, w = 30) => `<g id="${id}"><use href="#s-m_${n}" x="${-w / 2}" y="${-w * .92}" width="${w}" height="${w}"/></g>`;
+  return h('h0', 'c0') + h('h0b', 'c1') + h('h0c', 'c2') + h('h1', 'h1', 32) + h('h2', 'h2', 34) + h('h3', 't0', 30) + h('h3b', 't1', 30) + h('h3c', 't2', 32) + h('h4', 'h4', 36);
+}
+function houses(D, ci) { // casario de cada zona, sempre igual, longe dos rótulos
+  let out = [];
+  D.R.forEach((r, i) => {
+    const poly = r.d.split('Z')[0].slice(1).split(/[ML]/).map(p => p.split(',').map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite));
+    const ins = (x, y) => { let c = false; for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) { const [xi, yi] = poly[a], [xj, yj] = poly[b]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+    const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), mine = [];
+    let h = (i + 1) * 7919 + ci.length * 104729; const R = () => { h = Math.imul(h ^ h >>> 15, 2246822519) + 0x9E3779B9 | 0; return ((h ^ h >>> 13) >>> 0) / 4294967296; };
+    const ctr = i === D.R.length - 1, n = ctr ? 12 : 10;
+    for (let k = 0; k < 260 && mine.length < n; k++) {
+      const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0);
+      if (![[0, 6], [-17, 0], [17, 0], [0, -32]].every(q => ins(x + q[0], y + q[1])) || nearRiver(D.deco.rv, x, y - 8, 22) || (D.deco.rn && D.deco.rn.q.some(q => Math.hypot(q[0] - x, q[1] - y + 14) < 34)) || D.R.some(z => Math.abs(z.lx - x) < 118 && y - z.ly > -92 && y - z.ly < 98) || mine.some(q => Math.hypot(q[0] - x, q[1] - y) < 36)) continue;
+      mine.push([x, y, R()]);
+    }
+    mine.forEach((q, k) => { const t = q[2]; out.push([q[0], q[1], ctr ? (k === 0 ? 4 : t < .55 ? 2 : t < .8 ? 0 : 3) : i < 2 ? (t < .5 ? 1 : t < .75 ? 0 : 3) : k === 0 && i % 3 === 0 ? 4 : t < .5 ? 0 : t < .62 ? 2 : 3]); });
+  });
+  return out.sort((a, b) => a[1] - b[1]).map((q, k) => `<use href="#h${q[2]}${q[2] % 3 ? '' : ['', 'b', q[2] ? '' : 'c'][k % 3]}" transform="translate(${q[0].toFixed(0)} ${q[1].toFixed(0)}) scale(1.55)"/>`).join('');
+}
+function tokens(P) { // quem está indo para onde
+  const t = P.B.map(() => []);
+  const add = (r, pl) => { if (pl && pl.a && !pl.x && needsB(pl.a) && t[pl.b]) t[pl.b].push(r); };
+  if (P.ph !== 'play') return t;
+  if (S.mode === 'solo') ROLES.forEach(r => { if (!S.au[r.id]) add(r.id, S.plan[r.id]); });
+  else { players().forEach(p => { if (p.ro && p.a && p.a.t === P.t && p.ro !== S.role) add(p.ro, p.a); }); add(S.role, S.draft); keptActs(P).forEach(a => add(a.r, a)); }
+  const A = autoNow(P); for (const r in A) add(r, A[r]);
+  return t;
+}
+function pt(r) { return `<span class="pt" style="--rc:${RC[r]}">${ART.hero(r)}</span>`; }
+function xpBar(P, r) { const x = N((P.xp || [])[ROLES.findIndex(q => q.id === r)]), l = E.lvl(x), [a, b] = l === 1 ? [0, 3] : l === 2 ? [3, 7] : [0, 0]; return `<div class="xp">Nível ${l}${l < 3 ? Array.from({ length: b - a }, (_, k) => `<i class="${k < x - a ? 'f' : ''}"></i>`).join('') + `<span>${b - x} ${b - x === 1 ? 'ação' : 'ações'} para o nível ${l + 1}</span>` : '<span>nível máximo</span>'}</div>`; }
+function talTxt(P, r) { const t = E.mine(P.tl, r); return t.length ? `<p class="tal">Talentos: ${t.map(i => E.TAL[r][+i[3]][0]).join(', ')}</p>` : ''; }
+function pendP(P, r) { return E.lvl(N((P.xp || [])[ROLES.findIndex(q => q.id === r)])) - 1 > E.mine(P.tl, r).length; }
+function talCards(P, r) {
+  return `<div class="lup"><h4>${CL[r].e} subiu de nível: escolha um talento</h4><div class="tls" style="--rc:${RC[r]}">${E.TAL[r].map((t, i) => (P.tl || []).includes(r + i) ? '' : `<button class="tc" data-tal="${r + i}" style="animation-delay:${i * 90}ms"><span class="an">${t[0]}</span><span class="ad">${t[1]}</span></button>`).join('')}</div></div>`;
+}
+function dogTip(P) { // o Caramelo fareja o que a equipe ainda não viu
+  const open = P.B.findIndex(b => b.u && !b.u[1]), inv = P.B.findIndex(b => b.u && b.u[1] && !b.u[2]), ex = P.B.filter(b => Object.keys(b.m).length).length, hi = P.B.findIndex(b => ['asc', 'tri', 'anc'].some(s => b.m[s] && b.m[s][0] >= 20)), bs = P.bs || [];
+  const z = i => shortN(nmOf(P, i)), mx = P.B.reduce((a, b, i) => (b.q[0] + b.q[1] > P.B[a].q[0] + P.B[a].q[1] ? i : a), 0);
+  if (open >= 0) return `Au! Tem surto em ${z(open)} e ninguém notificou. A Farejadora resolve isso de graça.`;
+  if (inv >= 0) return `Surto em ${z(inv)} notificado. Falta descobrir a fonte: água, comida ou contato?`;
+  if (!ex) return `Farejei muita queixa em ${z(mx)}. Mas queixa não é diagnóstico: comece por um exame.`;
+  if (P.t >= 2 && !P.B.some(b => b.m.str && b.m.str[2] === 4)) return 'Tem bicho que escapa do Hoffman e do Kato-Katz. Alguém já procurou larva em água morna?';
+  if (P.t >= 2 && !P.B.some(b => b.p) && P.B.every(b => b.c < 45)) return 'O povo ainda está desconfiado. Uma roda de conversa da Contadora faz tudo render mais.';
+  if (hi >= 0 && P.B[hi].e < 40) return `${z(hi)} passou de 20%. O albendazol ajuda agora, mas sem esgoto o verme volta.`;
+  if (!bs.includes('tox') && P.B.every(b => b.D == null && b.S == null)) return 'Ninguém olhou para mim ainda! Quanto da areia das praças está contaminada por cães como eu?';
+  if (!P.B.some(b => b.a === 2 && b.d < 0) && !bs.includes('cry') && P.t >= 6) return 'Nem tudo morre com cloro. Se aparecer diarreia aquosa, pensem em Ziehl-Neelsen.';
+  return ['Três setores na mesma zona rendem mais do que três setores espalhados.', 'Exame velho engana. Vale medir de novo depois de tratar.', 'Hábito se perde com o tempo. Esgoto fica.'][P.t % 3];
+}
+function keptActs(P) { // missão de quem enviou e perdeu a conexão neste mês: continua valendo
+  if (S.mode !== 'host' || !S.G) return [];
+  const on = new Set(peers.map(p => p.peer)), ro = new Set(players().map(p => p.ro));
+  return Object.keys(S.sent).filter(r => S.sent[r].t === P.t && !on.has(S.sent[r].peer) && !ro.has(r)).map(r => ({ r, ...S.sent[r] }));
+}
+function autoRoles(P) { // personagens sem gente
+  if (S.mode === 'solo') return ROLES.map(r => r.id).filter(r => S.au[r]);
+  const ro = new Set(players().map(p => p.ro).concat(keptActs(P).map(a => a.r)));
+  return ROLES.map(r => r.id).filter(r => !ro.has(r));
+}
+function autoNow(P) { // o que o jogo propõe para cada personagem sem gente
+  if (!P || P.ph !== 'play') return {};
+  if (S.mode === 'player') return P.au || {};
+  if (!S.G) return {};
+  if (S.ovt !== P.t) { S.ov = {}; S.ed = null; S.ovt = P.t; }
+  const auto = autoRoles(P), people = [], wait = [];
+  if (S.mode === 'solo') ROLES.forEach(r => { if (S.au[r.id]) return; const pl = S.plan[r.id]; pl && pl.a ? people.push(pl) : wait.push(r.id); });
+  else { players().forEach(p => { if (p.ro) p.a && p.a.t === P.t ? people.push(p.a) : wait.push(p.ro); }); people.push(...keptActs(P)); }
+  return EQUIPE.plan(P, S.G.hi, { auto, people, wait, ov: S.ov });
+}
+function autoActs(P) { const A = autoNow(P); return Object.keys(A).filter(r => A[r].a && !A[r].x).map(r => ({ r, a: A[r].a, b: A[r].b, m: A[r].m, k: A[r].k, au: 1, who: CL[r].e + ' (pelo jogo)' })); }
+function autoTal(rs) { rs.forEach(r => EQUIPE.talent(S.G, r)); }
+function autoWhy(x, P) { return x.ed ? 'Jogada trocada pelo grupo.' : EQUIPE.why(x, P, shortN(nmOf(P, x.b || 0)), MONTHS); }
+function autoBox(r, x, P) { // proposta de um personagem conduzido pelo jogo
+  const can = S.mode !== 'player', ed = can && S.ed === r;
+  return `<li class="auR${x.x ? ' no' : ''}"><div class="auH">${pt(r)}<div><b>${CL[r].e}</b><span class="auM">${x.a ? ART.act(x.a, 34) + '<span>' + esc(short(x, P)) + '</span>' : '<span>Espera neste mês</span>'}</span><p>${x.x ? '<b class="bad">As moedas não alcançam: esta não vai acontecer.</b>' : esc(autoWhy(x, P))}</p></div>${can && !ed ? `<button class="b2" data-ed="${r}">Trocar</button>` : ''}</div>
+  ${ed ? `<div class="auE">${picker(r, S.ov[r], P, 1)}<div class="row"><button class="go" data-ed="">Pronto</button><button class="b2" data-ed="${r}" data-undo="1">Voltar à proposta do jogo</button></div></div>` : ''}</li>`;
+}
+function autoList(P, only) {
+  const A = autoNow(P), k = ROLES.map(r => r.id).filter(r => A[r] && (!only || r === only)); if (!k.length) return '';
+  return `<ul class="auL">${k.map(r => autoBox(r, A[r], P)).join('')}</ul>`;
+}
+function autoCoins(P) { // quanto cada lado pretende gastar
+  const A = autoNow(P), a = Object.values(A).reduce((s, x) => s + (x.a && !x.x ? E.cost(x, P.tl) : 0), 0);
+  const h = S.mode === 'solo' ? ROLES.reduce((s, r) => s + (!S.au[r.id] && S.plan[r.id] && S.plan[r.id].a ? E.cost(S.plan[r.id], P.tl) : 0), 0) : players().reduce((s, p) => s + (p.a && p.a.t === P.t ? E.cost(p.a, P.tl) : 0), 0) + keptActs(P).reduce((s, p) => s + E.cost(p, P.tl), 0);
+  return { a, h, left: P.bu - a - h };
+}
+function partyRow(P, o) {
+  return `<div class="party">${ROLES.map(r => { const pl = o.plan ? S.au[r.id] ? autoNow(P)[r.id] : S.plan[r.id] : null, up = pendP(P, r.id), tag = o.plan ? 'button' : 'div'; return `<${tag} class="pm${o.plan && S.tab === r.id ? ' on' : ''}${!o.plan || (pl && pl.a) ? ' has' : ''}" ${o.plan ? `data-tab="${r.id}" aria-label="${r.n}${pl && pl.a ? ', ' + esc(short(pl, P)) : ', sem ação'}"` : ''}><span class="lv">${E.lvl(N((P.xp || [])[ROLES.indexOf(r)]))}</span>${up ? '<span class="up">+</span>' : ''}<span class="pw">${pt(r.id)}${pl && pl.a ? `<span class="do">${ART.act(pl.a, 24)}</span>` : ''}</span><span class="nm">${r.n}${o.plan && S.au[r.id] ? '<i>pelo jogo</i>' : ''}</span></${tag}>`; }).join('')}</div>`;
+}
+function whoCard(P, r) { const q = ROLES.find(x => x.id === r); return `<div class="who">${pt(r)}<div><h3>${CL[r].e}</h3><p>${q.d}</p>${xpBar(P, r)}${talTxt(P, r)}</div></div>`; }
+function myTurn(P) { // a vez de quem joga neste aparelho (celular ou anfitrião)
+  const r = ROLES.find(x => x.id === S.role), sent = S.act && S.act.t === P.t;
+  return `<div class="card"><h2 class="rib" style="--rc:${RC[r.id]}">Sua vez em ${MONTHS[P.t]}</h2>${whoCard(P, r.id)}${pendP(P, r.id) && !(S.tp && !(P.tl || []).includes(S.tp)) ? talCards(P, r.id) : ''}${picker(S.role, S.draft, P)}
+  <button class="go w" data-do="send" ${S.draft && S.draft.a ? '' : 'disabled'}>${sent ? 'Trocar missão enviada' : 'Enviar missão'}</button>
+  ${sent ? `<p class="ok">Enviada: ${esc(short(S.act, P))}. Dá para trocar até ${S.mode === 'host' ? 'rolar os dados' : 'o anfitrião rolar os dados'}.</p>` : ''}<p class="note">A cidade tem ${N(P.bu)} moedas para toda a equipe. Combinem antes de gastar.</p></div>`;
+}
+function beCard(id, full, wh) {
+  const b = BE[id], s = SP.find(x => x.id === id);
+  if (!full) return `<div class="be lk">${ART.creature(id)}<div class="first"><h3>Criatura desconhecida</h3><p class="wh">${b.h}</p></div></div>`;
+  return `<div class="be">${ART.creature(id)}<div class="first"><h3>${b.e}</h3><p class="sci">${s.n.replace(' (sorologia)', '')}</p>${wh ? `<p class="wh">${wh}</p>` : ''}</div><dl>${[['Ataque', b.a], ['Poder', b.p], ['Fraqueza', b.f], ['Quem revela', b.r]].map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl></div>`;
+}
+function relShelf(P) { return `<div class="shelf">${E.RELS.map(r => { const ok = (P.rl || []).includes(r[0]); return `<div class="${ok ? '' : 'no'}">${ART.relic(r[0], 62)}<b>${ok ? r[1] : 'Relíquia perdida'}</b><small>${r[2]}</small></div>`; }).join('')}</div>`; }
+function openDlg(html, wide, still) { const d = $('#dlg'); if (d.hidden) dlgBack = document.activeElement; d.innerHTML = `<div class="bx${wide ? ' wd' : ''}${still ? ' still' : ''}" role="dialog" aria-modal="true">${html}</div>`; d.hidden = false; document.body.style.overflow = 'hidden'; if (!still) { d.scrollTop = 0; const f = d.querySelector('.x,.go'); if (f) f.focus({ preventScroll: true }); } }
+function closeDlg() { const d = $('#dlg'); if (d.hidden) return; d.hidden = true; d.innerHTML = ''; document.body.style.overflow = ''; const c = cron; cron = null; if (dlgBack && dlgBack.isConnected) dlgBack.focus({ preventScroll: true }); if (c) { const P = curP(); if (P && P.ph === 'end') scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' }); else if (P) { const m = $('#mt'); if (m) m.scrollIntoView({ block: 'center', behavior: RM.matches ? 'auto' : 'smooth' }); splash(P); } } }
+function grimoire() {
+  const P = curP(), bs = P && P.B ? P.bs || [] : SP.map(s => s.id);
+  openDlg(`<div class="card" style="padding:0 6px 8px"><button class="x" data-do="close" aria-label="Fechar">×</button><h2 class="rib" style="--rc:#7a5aa0">Bestiário de campo</h2><p style="margin:0;text-align:center">${bs.length} de 7 criaturas identificadas. Só um exame com o método certo tira uma criatura da sombra.</p></div><h4>Criaturas</h4><div class="bst">${SP.map(s => { const w = P && P.B ? P.B.map((b, i) => b.m[s.id] && b.m[s.id][0] > 0 ? shortN(nmOf(P, i)) + ' ' + N(b.m[s.id][0]) + '%' : '').filter(Boolean) : []; return beCard(s.id, bs.includes(s.id), w.length ? 'Vista em ' + esc(w.join(', ')) : ''); }).join('')}</div>${P && P.B ? `<h4>Relíquias</h4><div class="card">${relShelf(P)}<p class="mut" style="margin:6px 0 0">Cada relíquia vale 3 moedas para a equipe.</p></div>` : ''}`, true);
+}
+function goBench() {
+  const P = curP(), solo = S.mode === 'solo', pl = solo ? S.plan.lab : S.draft; if (!P || !pl || pl.a !== 'cop' || pl.q) return;
+  const mk = ((P.sm || [])[pl.b] || [])[pl.m] | 0, t = P.t;
+  BENCH.open({ m: pl.m, sp: SP.filter((s, i) => mk >> i & 1).map(s => s.id), zone: shortN(nmOf(P, pl.b)), name: S.name, tag: t + '|' + S.code + '|' + P.ci + '|' + (S.G ? S.G.seed : ''), onDone: q => {
+    const c = curP(); if (!c || c.t !== t || c.ph !== 'play') return; pl.q = q;
+    if (solo) S.plan.lab = pl; else { S.draft = pl; S.act = { ...pl, t }; pushMe(); } render();
+  } });
+}
+function manual() {
+  if (!document.getElementById('mncss')) { const st = document.createElement('style'); st.id = 'mncss'; st.textContent = MANUAL.css; document.head.append(st); }
+  openDlg('<button class="x mx" data-do="close" aria-label="Fechar o manual">×</button>' + MANUAL.html(ART, E), true);
+}
+function chronicle(P, prev, still) {
+  const m = P.t - 1, last = S.G ? S.G.last : [];
+  const rows = (P.rp || []).map((q, i) => {
+    const r = ROLES[q[0]], A = ACT[q[1]]; if (!r || !A) return '';
+    const L = last[i], tx = L && L.msg ? L.msg.replace(/Zona [^·:,]+ · /g, '') : A.n + (A.nb ? '' : ' em ' + shortN(nmOf(P, q[2]))), d = q[4];
+    const face = d ? ART.die(d) : `<span class="seal${q[3] ? ' y' : ''}">${q[3] ? 'feito' : L && L.why === 'moedas' ? 'sem moedas' : 'barrado'}</span>`;
+    return `<li class="${q[3] ? '' : 'f'}" style="animation-delay:${.15 + i * .4}s;--dc:${RC[r.id]}">${pt(r.id)}<div><b>${A.n}</b><span class="tx">${esc(tx)}</span>${d ? `<em class="${d <= 5 ? 'lo' : ''}">${q[5] ? A.id === 'cop' ? 'Feito na bancada. ' : 'Feito na roda. ' : ''}${DTX(d, A.id === 'cop')}</em>` : ''}</div>${face}</li>`;
+  }).join('');
+  const nw = (P.nb || []).map(id => `<div class="new">${ART.creature(id)}<div><small>Nova criatura no bestiário</small><h3>${BE[id].e}</h3><p><i>${SP.find(s => s.id === id).n.replace(' (sorologia)', '')}</i>. ${BE[id].p}</p></div></div>`).join('');
+  const rl = (P.nx || []).map(id => { const r = E.RELS.find(x => x[0] === id); return `<div class="rel">${ART.relic(id, 64)}<div><b>${r[1]}</b>Relíquia encontrada: +3 moedas. ${r[2]}</div></div>`; }).join('');
+  const ups = ROLES.filter(r => pendP(P, r.id) && (S.mode === 'solo' ? !S.au[r.id] : S.role === r.id && !S.tp)).map(r => talCards(P, r.id)).join('');
+  const d = N(P.sc) - prev, su = P.B.map((b, i) => b.u && !b.u[1] ? shortN(nmOf(P, i)) : '').filter(Boolean);
+  openDlg(`<div class="card"><h2 class="rib" style="--rc:#4a3d33">Crônica de ${MONTHS[m]}</h2>${rows ? `<ol class="cr">${rows}</ol>` : '<p>Ninguém saiu em missão. Os parasitos agradecem.</p>'}${nw}${rl}${ups}
+  <div class="fin"><span class="n${d >= 0 ? ' p' : ''}">${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d)}</span><p>Saúde da cidade: ${prev} → ${N(P.sc)}.${su.length ? ` <span class="bad">Surto sem notificação em ${esc(su.join(', '))}.</span>` : ''}</p></div>
+  <button class="go w" data-do="close">${P.ph === 'end' ? 'Ver o desfecho do ano' : 'Seguir para ' + MONTHS[P.t]}</button></div>`, false, still);
+}
+function hostTalents() { let ch = false; if (S.mode === 'host' && S.G) for (const p of players()) if (p.tp && E.pick(S.G, p.ro, +p.tp[3])) ch = true; if (ch) { pushHost(); save(); } return ch; }
+function chooseTal(id) {
+  const r = id.slice(0, 3), i = +id[3];
+  if (S.mode === 'solo' || (S.mode === 'host' && r === S.role)) { E.pick(S.G, r, i); save(); if (S.mode === 'host') pushHost(); } else if (S.mode === 'player' && r === S.role) { S.tp = id; pushMe(); }
+  if (cron && !$('#dlg').hidden && S.mode !== 'solo') chronicle(curP(), cron.prev, true);
+  render();
+}
+function goRoda() {
+  const P = curP(), solo = S.mode === 'solo', pl = solo ? S.plan.edu : S.draft; if (!P || !pl || !['mao', 'cal', 'ver'].includes(pl.a) || pl.q) return;
+  const t = P.t, b = P.B[pl.b], ex = SP.filter(s => b.m[s.id] && N(b.m[s.id][0]) > 0).map(s => s.sh + ' em ' + N(b.m[s.id][0]) + '%');
+  RODA.open({ a: pl.a, b: { a: b.a, e: N(b.e) }, ex: ex.length ? 'Exames: ' + ex.join(', ') + '.' : Object.keys(b.m).length ? 'Nada encontrado nos exames feitos.' : '', zone: shortN(nmOf(P, pl.b)), name: S.name, sd: P.sd, zi: pl.b, t, tag: t + '|' + S.code + '|' + P.ci + '|' + P.sd, onDone: q => {
+    const c = curP(); if (!c || c.t !== t || c.ph !== 'play') return; pl.q = q;
+    if (solo) S.plan.edu = pl; else { S.draft = pl; S.act = { ...pl, t }; pushMe(); } render();
+  } });
+}
+function keepMe() { try { if (S.mode === 'player' && S.code) localStorage.setItem('surto-eu', JSON.stringify({ ts: Date.now(), code: S.code, name: S.name, role: S.role })); } catch (e) {} }
+// ---------- telas ----------
+function curP() { if (S.mode === 'player') return S.P; return S.G ? E.pub(S.G) : null; }
+function scnNow() { const P = curP(); return (P && P.ci) || (S.G && S.G.ci) || S.scn; }
+
+function homeSkeleton() {
+  const st = (p, t, d) => `<div>${p}<span><b>${t}</b>${d}</span></div>`;
+  return `<section class="hero"><div class="cv"><h1><span>Surto</span><span>na Cidade</span></h1><img src="a/capa.webp" width="1700" height="718" alt="Seis personagens e um cão caramelo diante de uma cidade cercada por um verme gigante, uma Giardia que flutua e uma lua que é um oocisto"></div><div class="ht"><p class="lede">Eles são microscópicos, antigos e estão por toda parte. Reúna seis personagens, escolha uma cidade de Ilunara e atravesse um ano inteiro de campanha contra os parasitos intestinais.</p></div>
+  <div class="hstage"><div class="stage"><div class="sv">${brazilSVG()}${TOOL}<div class="hint" id="brhint">Toque numa cidade para começar</div></div><div class="lgd"><span>${esc(WD.name)}, país imaginário. Arraste e aproxime para explorar.</span></div></div></div>
+  <div class="hcol"><div id="scard"></div>
+  <label class="fld">Seu nome<input type="text" id="nm" maxlength="24" autocomplete="nickname" value="${esc(S.name)}" placeholder="Como a equipe vai te chamar"></label>
+  <div class="btns" id="hbtn"></div><p class="note" id="rsn"></p><p class="note err" id="errn"></p></div></section>
+  <section><h2>O grupo</h2>${roleCards(false)}</section>
+  <section><h2>Rodas de conversa</h2><p class="mut">Educação em saúde é o motor da prevenção. Treine sem compromisso: escute os moradores embaixo da mangueira, monte a ação com eles e feche o combinado. O problema muda a cada roda.</p>${RODA.menu()}</section>
+  <section><h2>Laboratório-escola</h2><p class="mut">Treine os sete exames sem compromisso: monte arrastando cada objeto, leia a lâmina no microscópio e emita o laudo. A amostra muda a cada vez, e algumas são negativas.</p>${BENCH.menu()}</section>
+  <section><h2>Bestiário</h2><p class="mut">As formas são da biologia de verdade: lábios, dentes, flagelos e cascas estão onde deveriam estar. Durante a campanha, cada criatura começa na sombra e só aparece com o exame certo.</p><div class="bst">${SP.map(s => beCard(s.id, true)).join('')}</div></section>
+  <section><h2>Como se joga</h2><p><button class="b2" data-do="man">Abrir o manual ilustrado</button></p><div class="steps">
+  ${st(ART.act('ris', 62), 'Explore o mapa', 'No começo só existem as queixas nas UBS. Zona sem exame é terra incógnita.')}
+  ${st(ART.act('cor', 62), 'Dê uma missão a cada um', 'Cada personagem age uma vez por mês. As moedas são de todos.')}
+  ${st(ART.die(20), 'Role o dado', 'O d20 é a adesão da comunidade ou a qualidade da amostra. Rolagem alta ajuda, mas não conserta a escolha errada.')}
+  ${st(ART.act('mup', 62), 'Ganhe a confiança do povo', 'Rodas de conversa aumentam a confiança da zona. Com ela, remédio, obras e cuidado com os cães rendem mais.')}
+  ${st(ART.act('mda', 62), 'Suba de nível', 'Ações bem-sucedidas dão experiência. Nos níveis 2 e 3, cada personagem escolhe um talento.')}
+  ${st(ART.relic('filtro', 62), 'Encontre relíquias', 'Boas práticas revelam nove objetos, e cada um vale 3 moedas.')}
+  ${st(ART.ev(11, 62), 'Chegue a dezembro', 'Com 70 ou mais de saúde, a cidade vence. O jogo então mostra tudo o que ficou escondido.')}</div>
+  <p class="mut" style="margin-top:18px">No telão, um aparelho basta e a turma decide junta. Em sala, o anfitrião abre o telão e cada pessoa entra pelo celular com o código e assume um personagem. Faltou gente? O jogo conduz os personagens que ficarem livres.</p></section>
+  <section><h2>Base científica</h2><p class="mut">País, cidades e bairros são imaginários, para que nenhum lugar real fique associado a parasitoses. Prevalências, eficácias, sensibilidades e o efeito do dado são aproximações didáticas inspiradas na literatura. As ilustrações são originais, fora de escala e com cores de fantasia.</p><ol class="refs">${REFS.map(r => `<li>${esc(r[0])}${r[1] ? ` <a href="${r[1]}" target="_blank" rel="noopener">abrir</a>` : ''}</li>`).join('')}</ol></section>`;
+}
+function updateHome() {
+  const c = sc(S.scn), ok = S.rs === 'ok';
+  const sc_ = $('#scard'); if (!sc_) return;
+  sc_.innerHTML = `<div class="card sc"><p class="k">${c.reg}</p><h3>${esc(c.n)}</h3><p>${esc(c.d)}</p><p class="hi">${esc(c.hi)}</p></div>`;
+  const res = S.resume ? `<button class="b2" data-do="resume">Retomar a campanha em ${esc(sc(S.resume.G.ci).n)} (${MONTHS[Math.min(S.resume.G.t, 11)]})</button>` : '';
+  const bk = S.back ? `<button class="b2" data-do="back" ${ok ? '' : 'disabled'}>Voltar para a sala ${esc(S.back.code)}</button>` : '';
+  $('#hbtn').innerHTML = `${bk}${res}<button class="go" data-do="solo">Partir para ${esc(c.n)}</button><button class="b2" data-do="host" ${ok ? '' : 'disabled'}>Abrir sala para celulares</button>
+  <div class="join"><input type="text" id="cd" maxlength="4" autocapitalize="characters" placeholder="Código da sala" aria-label="Código da sala"><button class="b2" data-do="join" ${ok ? '' : 'disabled'}>Entrar</button></div>`;
+  $('#rsn').textContent = { wait: 'Conectando o sistema de salas…', slow: 'O sistema de salas está demorando. Dá para jogar neste aparelho sem ele.', no: 'As salas não estão disponíveis agora. Dá para jogar neste aparelho, sozinho ou em grupo.', ok: '' }[S.rs];
+  $('#errn').textContent = S.err || ''; instala();
+}
+function lobbyView() {
+  const P = S.mode === 'player' ? S.P : null, c = sc(S.mode === 'host' ? S.scn : (P && P.ci));
+  if (S.mode === 'host') {
+    const ps = players(), n = ps.filter(p => p.ro).length;
+    return `<div class="lobby"><div class="card"><h2 class="rib" style="--rc:#3f8c86">Sala aberta em ${esc(c.n)}</h2><div class="code">${esc(S.code)}</div><p>Cada pessoa abre esta página no celular, escreve o nome, digita o código e escolhe um personagem.</p><p class="note">Dá para jogar de 1 a 6 pessoas. O jogo conduz os personagens que ficarem sem ninguém, e quem chegar depois pode assumir um deles.</p>
+    <button class="go w" data-do="start" ${n ? '' : 'disabled'}>Começar a campanha (${n} ${n === 1 ? 'pessoa' : 'pessoas'})</button><button class="b2" style="width:100%;margin-top:10px" data-do="home">Fechar sala</button><h3 class="auT">Vai jogar neste aparelho também?</h3><p class="note">Escolha um personagem, ou deixe sem escolher para usar este aparelho só como telão.</p>${roleCards(true)}</div>
+    <div class="card"><h2 class="rib" style="--rc:#4a3d33">Em volta da fogueira</h2><ul class="pl2">${ps.map(p => `<li>${p.ro ? pt(p.ro) : '<span></span>'}<span>${esc(p.n)}<small>${p.ro ? CL[p.ro].e : 'escolhendo personagem'}</small></span><span></span></li>`).join('') || '<li style="display:block">Esperando as primeiras pessoas…</li>'}</ul></div></div>`;
+  }
+  return `<div class="card"><h2 class="rib" style="--rc:#3f8c86">Escolha seu personagem</h2><p>Sala ${esc(S.code)}${S.hostOk ? (P && P.ci ? ', ' + esc(c.n) : '') : ': procurando o anfitrião…'}. Quando a campanha começar, seu celular mostra o mapa e as suas cartas.</p>${roleCards(true)}<button class="b2" style="margin-top:18px" data-do="home">Sair da sala</button></div>`;
+}
+function gameSkeleton() {
+  return `<div id="wide"></div><div class="g"><div id="mt"></div><div class="cl"><div id="mapb"><div class="stage intro" id="cst"><div class="lay" role="group" aria-label="Camadas do mapa">${LAYERS.map(l => `<button data-l="${l[0]}" aria-pressed="false">${l[1]}</button>`).join('')}</div><div class="sv">${citySVG(scnNow())}${TOOL}<div class="splash" id="splash"></div></div><div class="lgd" id="lgd"></div></div></div><div id="bp"></div><div id="log"></div></div><div class="cr2"><div id="evt"></div><div id="side"></div></div></div>`;
+}
+
+function mount(key) {
+  closeDlg();
+  brPZ = cityPZ = null;
+  if (key === 'home') {
+    app.innerHTML = homeSkeleton();
+    brPZ = new PZ($('#br'), { x: -20, y: -46, w: 716, h: 716 }, { max: 8, tap: brTap });
+    paintBR();
+  } else if (key === 'lobby') app.innerHTML = '<div id="lob"></div>';
+  else {
+    app.innerHTML = gameSkeleton();
+    { const vb = CT(scnNow()).vb; cityPZ = new PZ($('#city'), { x: 0, y: 0, w: vb[0], h: vb[1] }, { max: 9, tap: cityTap }); }
+    lastT = null; lastSc = null; lastLog = '';
+    setTimeout(() => { const s = $('#cst'); if (s) s.classList.remove('intro'); }, 1500);
+  }
+  app.classList.remove('fade'); void app.offsetWidth; app.classList.add('fade');
+}
+function render() {
+  const key = S.scr === 'game' ? 'game:' + S.mode + ':' + scnNow() : S.scr;
+  if (key !== mounted) { mount(key); mounted = key; }
+  if (S.scr === 'home') updateHome();
+  else if (S.scr === 'lobby') $('#lob').innerHTML = lobbyView();
+  else updateGame();
+  hdr();
+}
+function updateGame() {
+  const P = curP();
+  if (!P || !P.B) { $('#side').innerHTML = '<p>Esperando o anfitrião…</p>'; return; }
+  const newT = lastT !== null && P.t > lastT, prev = lastSc, keep = lastT === P.t && lastTab === S.tab;
+  $('#evt').innerHTML = (lastT === P.t && $('#evt').innerHTML) ? $('#evt').innerHTML : evCard(P);
+  $('#mt').innerHTML = meters(P, newT ? prev : null);
+  if (newT) tween($('#scn'), prev, N(P.sc));
+  const logKey = P.L.join('|');
+  $('#log').innerHTML = logCard(P, logKey !== lastLog && lastLog !== '');
+  lastLog = logKey;
+  $('#bp').innerHTML = bairroPanel(P, S.sel);
+  if (P.ph === 'end') {
+    if (!$('#wide').firstChild) { $('#wide').innerHTML = endPanel(P); tween($('#bigsc'), 0, N(P.sc)); }
+    $('#side').innerHTML = '';
+  } else {
+    $('#wide').innerHTML = '';
+    $('#side').innerHTML = S.mode === 'solo' ? soloPanel(P) : S.mode === 'host' ? hostPanel(P) : playerPanel(P);
+    $('#side').classList.toggle('still', keep);
+  }
+  paintCity(P);
+  if (newT) { cron = { prev }; chronicle(P, prev); }
+  else if (lastT === null && P.ph === 'play') setTimeout(() => splash(P), 500);
+  else if (cron && !$('#dlg').hidden) chronicle(P, cron.prev, true);
+  lastT = P.t; lastSc = N(P.sc); lastTab = S.tab;
+}
+function hdr() {
+  const hc = $('#hc'), P = curP(), g = S.scr === 'game' && P && P.B;
+  hc.innerHTML = (S.code && S.mode && S.mode !== 'solo' ? `<span class="chip">Sala ${esc(S.code)}</span>${S.off ? '<span class="chip off">Reconectando…</span>' : ''}` : '') + (g ? `<span class="chip c1">${esc(sc(P.ci).n)}, ${MONTHS[Math.min(P.t, 11)].toLowerCase()}</span><span class="chip">${icon('heart', 22)}${N(P.sc)}</span><span class="chip">${icon('coin', 22)}${N(P.bu)}</span>` : '') + `<button class="tbn" data-do="man" aria-label="Abrir o manual"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" stroke="#2a211a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 4H18V17Q18 20 15 20H5Q8 20 8 17V6Q8 4 6 4Q4 4 4 6V8H8" fill="#ecdfc2"/><path d="M11 9h4M11 12.500h4"/></svg><span>Manual</span></button><button class="tbn" data-do="best" aria-label="Abrir o bestiário"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" stroke="#2a211a" stroke-width="1.6" stroke-linejoin="round"><path d="M3 5C7 3 10 4 12 6C14 4 17 3 21 5V19C17 17 14 18 12 20C10 18 7 17 3 19Z" fill="#ecdfc2"/><path d="M12 6V20" /><path d="M5.500 12q1.500-3 3 0t1.500-1" fill="none" stroke="#b5443a"/></svg><span>Bestiário</span>${g ? `<b>${(P.bs || []).length}/7</b>` : ''}</button>`;
+}
+
+// ---------- salas ----------
+const bytes = s => new TextEncoder().encode(s).length;
+function pushHost() {
+  if (!nr) return;
+  const st = S.G ? E.pub(S.G) : { v: 1, ph: 'lobby', ci: S.scn };
+  if (S.G && st.ph === 'play') { const A = autoNow(st); st.au = Object.keys(A).map(r => { const x = A[r]; return [ROLES.findIndex(q => q.id === r), ACT.findIndex(q => q.id === x.a), x.b | 0, x.m | 0, x.k ? 1 : 0, x.w || '', x.ed ? 1 : 0, x.x ? 1 : 0]; }); }
+  while (st.L && st.L.length && bytes(JSON.stringify(st)) > 3600) st.L.shift();
+  nr.presence({ r: 'h', n: S.name.slice(0, 24), st, ro: S.role || null, a: S.act || null }).catch(() => {});
+}
+function pushMe() { if (S.mode === 'host') return pushHost(); keepMe(); if (nr) nr.presence({ r: 'p', n: S.name.slice(0, 24) || 'Sem nome', ro: S.role, a: S.act, tp: S.tp || null }).catch(() => {}); }
+function cleanP(st) {
+  if (!st || typeof st !== 'object') return null;
+  const ph = ['lobby', 'play', 'end'].includes(st.ph) ? st.ph : 'lobby', scid = SCN.some(c => c.id === st.ci) ? st.ci : 'mareclara';
+  if (ph === 'lobby') return { ph, ci: scid };
+  if (!Array.isArray(st.B) || st.B.length !== CT(scid).R.length) return null;
+  return {
+    ph, ci: scid, t: I(st.t, 0, 12), bu: N(st.bu), in: N(st.in), sc: N(st.sc), hs: (Array.isArray(st.hs) ? st.hs : []).slice(0, 13).map(v => N(v)),
+    rk: Array.isArray(st.rk) ? st.rk.slice(0, 3).map(v => I(v, 0, CT(scid).R.length - 1)) : null,
+    au: Object.fromEntries((Array.isArray(st.au) ? st.au : []).slice(0, 6).filter(q => Array.isArray(q) && ROLES[q[0]]).map(q => { const A = ACT[q[1]]; return [ROLES[q[0]].id, { a: A && A.r === ROLES[q[0]].id ? A.id : null, b: I(q[2], 0, CT(scid).R.length - 1), m: I(q[3], 0, 6), k: q[4] ? 1 : 0, w: /^[a-z][0-9]$/.test(q[5]) ? q[5] : '', ed: q[6] ? 1 : 0, x: q[7] ? 1 : 0 }]; })),
+    L: (Array.isArray(st.L) ? st.L : []).slice(-8).map(x => String(x).slice(0, 300)),
+    B: st.B.map(b => ({ e: N(b.e), a: I(b.a, 0, 2), d: N(b.d), f: b.f ? 1 : 0, h: N(b.h), s: N(b.s), v: N(b.v), c: N(b.c), p: b.p ? 1 : 0, q: [0, 1, 2].map(i => N(b.q && b.q[i])),
+      m: Object.fromEntries(SP.filter(s => b.m && Array.isArray(b.m[s.id])).map(s => [s.id, [N(b.m[s.id][0]), I(b.m[s.id][1], 0, 11), I(b.m[s.id][2], 0, 6), b.m[s.id][3] === 3 ? 3 : 1]])),
+      D: b.D == null ? null : N(b.D), S: b.S == null ? null : N(b.S),
+      u: Array.isArray(b.u) ? [b.u[0] ? 1 : 0, b.u[1] ? 1 : 0, b.u[2] ? 1 : 0, I(b.u[3], -1, 2), b.u[4] ? 1 : 0] : 0, w: b.w ? 1 : 0 })),
+    les: Array.isArray(st.les) ? st.les.filter(k => typeof k === 'string' && LES[k]) : null, win: st.win ? 1 : 0,
+    xp: (Array.isArray(st.xp) ? st.xp : []).slice(0, 6).map(v => I(v, 0, 99)), tl: (Array.isArray(st.tl) ? st.tl : []).filter(x => typeof x === 'string' && /^(lab|aps|san|edu|vet|epi)[0-2]$/.test(x)),
+    rl: (Array.isArray(st.rl) ? st.rl : []).filter(x => E.RELS.some(r => r[0] === x)), nx: (Array.isArray(st.nx) ? st.nx : []).filter(x => E.RELS.some(r => r[0] === x)), bs: (Array.isArray(st.bs) ? st.bs : []).filter(x => SP.some(s => s.id === x)), nb: (Array.isArray(st.nb) ? st.nb : []).filter(x => SP.some(s => s.id === x)),
+    rp: (Array.isArray(st.rp) ? st.rp : []).slice(0, 14).filter(Array.isArray).map(q => [I(q[0], 0, 5), I(q[1], 0, ACT.length - 1), I(q[2], 0, 15), q[3] ? 1 : 0, I(q[4], 0, 20), q[5] ? 1 : 0]),
+    sd: I(st.sd, 0, 996), sm: (Array.isArray(st.sm) ? st.sm : []).slice(0, 16).map(r => (Array.isArray(r) ? r : []).slice(0, 7).map(v => I(v, 0, 127))),
+    tr: Array.isArray(st.tr) ? st.tr.slice(0, 16).map(r => (Array.isArray(r) ? r : []).slice(0, 7).map(v => N(v))) : null
+  };
+}
+function onPeers() {
+  if (S.mode === 'player') {
+    const h = peers.find(p => p.presence && p.presence.r === 'h');
+    const key = JSON.stringify(h ? h.presence.st : null) + '|' + JSON.stringify(players());
+    if (key === lastKey) return; lastKey = key;
+    if (!h && S.P && S.P.ph !== 'lobby') { S.hostOk = false; render(); return; } // espera o anfitrião voltar
+    S.hostOk = !!h;
+    S.P = cleanP(h ? h.presence.st : null);
+    if (S.P && S.P.ph !== 'lobby') {
+      S.scr = 'game';
+      if (S.act && S.act.t !== S.P.t) { S.act = null; S.draft = null; pushMe(); }
+      if (S.tp && (S.P.tl || []).includes(S.tp)) { S.tp = null; pushMe(); }
+    } else S.scr = 'lobby';
+    render();
+  } else if (S.mode === 'host') {
+    const key = JSON.stringify(players());
+    if (key === lastKey) return; lastKey = key;
+    if (S.G) players().forEach(p => { if (p.ro && p.a && p.a.t === S.G.t && p.peer !== 'eu') S.sent[p.ro] = { ...p.a, n: p.n, peer: p.peer }; });
+    hostTalents(); if (S.G) pushHost();
+    if (S.scr !== 'home') render();
+  }
+}
+async function enter(code) {
+  if (!room) { S.err = 'Salas indisponíveis agora.'; render(); return; }
+  try {
+    if (nr) { try { await nr.leave(); } catch (e) {} }
+    nr = await room.join('surto-' + code.toLowerCase());
+    lastKey = ''; peers = nr.peers();
+    nr.onPeers(ch => { peers = ch.peers; onPeers(); }, () => { S.err = 'A conexão com a sala caiu. Recarregue a página para tentar de novo.'; render(); });
+    if (nr.onState) nr.onState(v => { S.off = !v; hdr(); });
+    if (S.mode === 'host') pushHost(); else pushMe();
+    onPeers();
+  } catch (e) { S.err = 'Não foi possível entrar na sala (' + ((e && e.code) || 'erro') + ').'; S.scr = 'home'; render(); }
+}
+async function leave() { if (nr) { const r = nr; nr = null; try { await r.leave(); } catch (e) {} } peers = []; }
+async function initRoom() {
+  const t = setTimeout(() => { S.rs = 'slow'; if (S.scr === 'home') render(); }, 9000);
+  const ok = await SALAS.ok(); clearTimeout(t);
+  room = ok ? SALAS : null; S.rs = ok ? 'ok' : 'no';
+  if (ok && S.code && (S.mode === 'host' || S.mode === 'player') && S.scr !== 'home') enter(S.code);
+  if (S.scr === 'home') render();
+}
+function save() { try { if (S.G && (S.mode === 'host' || S.mode === 'solo')) localStorage.setItem('surto-v6', JSON.stringify({ ts: Date.now(), mode: S.mode, code: S.code, name: S.name, au: S.au, role: S.mode === 'host' ? S.role : null, G: S.G })); } catch (e) {} }
+function clearSave() { try { localStorage.removeItem('surto-v6'); } catch (e) {} }
+
+// ---------- ações ----------
+const getPlan = role => S.mode === 'solo' ? S.au[role] ? S.ov[role] : S.plan[role] : S.mode === 'host' && role !== S.role ? S.ov[role] : S.draft;
+function setPlan(role, pl) { if (S.mode === 'solo') { if (S.au[role]) S.ov[role] = pl; else S.plan[role] = pl; } else if (S.mode === 'host' && role !== S.role) S.ov[role] = pl; else S.draft = pl; }
+const seed = () => (Math.random() * 2 ** 31) | 0;
+async function dive() {
+  if (!brPZ || RM.matches) return;
+  const c = sc(S.scn);
+  await brPZ.to({ x: c.x - 45, y: c.y - 45, w: 90, h: 90 }, 900);
+  app.classList.add('dive'); await new Promise(r => setTimeout(r, 450)); app.classList.remove('dive');
+}
+async function act(what) {
+  if (busy) return;
+  S.err = '';
+  switch (what) {
+    case 'solo': busy = true; await dive(); busy = false; leave(); S.mode = 'solo'; S.code = ''; S.G = E.newGame(seed(), 6, S.scn); S.plan = {}; S.au = {}; S.ov = {}; S.ed = null; S.tab = 'lab'; S.sel = 1; S.scr = 'game'; save(); break;
+    case 'host': {
+      if (!S.name.trim()) { S.err = 'Escreva seu nome primeiro.'; break; }
+      busy = true; await dive(); busy = false;
+      const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; S.code = Array.from({ length: 4 }, () => L[(Math.random() * L.length) | 0]).join('');
+      S.mode = 'host'; S.G = null; S.role = null; S.act = null; S.draft = null; S.tp = null; S.sent = {}; S.pk = false; S.scr = 'lobby'; enter(S.code); break;
+    }
+    case 'join': {
+      const c = ($('#cd') ? $('#cd').value : '').trim().toUpperCase().replace(/[^A-Z]/g, '');
+      if (!S.name.trim()) { S.err = 'Escreva seu nome primeiro.'; break; }
+      if (c.length !== 4) { S.err = 'O código tem 4 letras.'; break; }
+      S.code = c; S.mode = 'player'; S.role = null; S.act = null; S.draft = null; S.P = null; S.back = null; S.scr = 'lobby'; enter(c); break;
+    }
+    case 'back': {
+      const r = S.back; S.back = null; if (!r) break;
+      S.name = S.name.trim() || r.name; S.code = r.code; S.mode = 'player'; S.role = r.role; S.act = null; S.draft = null; S.tp = null; S.P = null; S.scr = 'lobby'; enter(r.code); break;
+    }
+    case 'start': S.act = null; S.draft = null; S.sent = {}; S.ov = {}; S.ovt = -1; S.G = E.newGame(seed(), 6, S.scn); S.sel = 1; S.scr = 'game'; pushHost(); save(); break;
+    case 'hostres': {
+      const P = curP(), au = autoRoles(P), acts = players().filter(p => p.ro && p.a && p.a.t === S.G.t).map(p => ({ r: p.ro, a: p.a.a, b: p.a.b, m: p.a.m, k: p.a.k, q: p.a.q, who: p.n }))
+        .concat(keptActs(P).map(a => ({ r: a.r, a: a.a, b: a.b, m: a.m, k: a.k, q: a.q, who: a.n })), autoActs(P));
+      hostTalents(); S.G.nr = 6; E.resolve(S.G, acts); autoTal(au); S.act = null; S.draft = null; S.ed = null; S.ov = {}; pushHost(); save(); break;
+    }
+    case 'solores': {
+      const P = curP(), au = autoRoles(P), acts = ROLES.map(r => !S.au[r.id] && S.plan[r.id] && S.plan[r.id].a ? { r: r.id, ...S.plan[r.id], who: r.n } : null).filter(Boolean).concat(autoActs(P));
+      E.resolve(S.G, acts); autoTal(au); S.plan = {}; S.ov = {}; S.ed = null; save();
+      break;
+    }
+    case 'auto': S.au[S.tab] = 1; delete S.plan[S.tab]; save(); break;
+    case 'autome': delete S.au[S.tab]; delete S.ov[S.tab]; S.ed = null; save(); break;
+    case 'only': S.au = Object.fromEntries(ROLES.filter(r => r.id !== S.tab).map(r => [r.id, 1])); S.plan = S.plan[S.tab] ? { [S.tab]: S.plan[S.tab] } : {}; delete S.ov[S.tab]; S.ed = null; save(); break;
+    case 'allme': S.au = {}; S.ov = {}; S.ed = null; save(); break;
+    case 'hplay': S.pk = true; break;
+    case 'hdrop': S.role = null; S.act = null; S.draft = null; S.pk = false; pushHost(); save(); break;
+    case 'send': if (S.draft && S.draft.a) { S.act = { ...S.draft, t: curP().t }; pushMe(); } break;
+    case 'again':
+      if (S.mode === 'solo') { S.G = E.newGame(seed(), 6, S.G.ci); S.plan = {}; S.ov = {}; S.ed = null; save(); mounted = ''; scrollTo(0, 0); }
+      else if (S.mode === 'host') { S.G = null; S.act = null; S.draft = null; S.sent = {}; S.scr = 'lobby'; clearSave(); pushHost(); }
+      break;
+    case 'resume': {
+      const r = S.resume; S.resume = null; if (!r) break;
+      S.mode = r.mode; S.G = r.G; S.scn = r.G.ci || 'mareclara'; S.code = r.code || ''; S.name = S.name || r.name || ''; S.scr = 'game'; S.au = r.au || {}; S.role = S.mode === 'host' ? r.role || null : null;
+      if (S.mode === 'host') enter(S.code);
+      break;
+    }
+    case 'focus': focusB(S.sel); { const m = $('#mapb'); if (m) m.scrollIntoView({ block: 'center', behavior: RM.matches ? 'auto' : 'smooth' }); } return;
+    case 'close': closeDlg(); return;
+    case 'best': grimoire(); return;
+    case 'man': manual(); return;
+    case 'bench': goBench(); return;
+    case 'roda': goRoda(); return;
+    case 'home': leave(); if (S.mode === 'player') { try { localStorage.removeItem('surto-eu'); } catch (e) {} } S.back = null; S.au = {}; S.ov = {}; S.ed = null; S.sent = {}; S.pk = false; S.off = false; S.plan = {}; if (S.mode === 'host' && S.G && S.G.ph === 'end') clearSave(); S.mode = null; S.scr = 'home'; S.code = ''; S.P = null; S.G = null; S.role = null; S.act = null; S.draft = null; S.tp = null; break;
+  }
+  render();
+}
+function pickB(i) {
+  S.sel = i;
+  const role = S.mode === 'solo' ? S.tab : S.mode === 'host' && S.ed ? S.ed : S.role, pl = role && getPlan(role);
+  if (pl && pl.a && !pl.q && needsB(pl.a) && S.scr === 'game') { pl.b = i; if (S.mode === 'host' && role !== S.role) pushHost(); }
+  render();
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.id === 'dlg') { closeDlg(); return; }
+  const tn = t.closest('[data-train]'); if (tn) { BENCH.train(+tn.dataset.train); return; }
+  const rd = t.closest('[data-roda]'); if (rd) { RODA.train(rd.dataset.roda); return; }
+  if (t.closest('#bk,#rk')) return;
+  const an = t.closest('a[href^="#m-"]'); if (an) { e.preventDefault(); const q = document.querySelector(an.getAttribute('href')); if (q) q.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth' }); return; }
+  const tl = t.closest('[data-tal]'); if (tl) { chooseTal(tl.dataset.tal); return; }
+  const z = t.closest('[data-z]');
+  if (z) { const pz = S.scr === 'home' ? brPZ : cityPZ; if (pz) z.dataset.z === 'in' ? pz.by(.6) : z.dataset.z === 'out' ? pz.by(1.6) : pz.reset(600); return; }
+  const l = t.closest('[data-l]'); if (l) { S.layer = l.dataset.l; paintCity(curP()); return; }
+  const d = t.closest('[data-do]'); if (d && !d.disabled) { act(d.dataset.do); return; }
+  const ed = t.closest('[data-ed]'); if (ed) { // trocar a jogada de um personagem conduzido pelo jogo
+    const r = ed.dataset.ed, P = curP();
+    if (ed.dataset.undo) { delete S.ov[r]; S.ed = null; }
+    else if (r) { const x = autoNow(P)[r] || {}; if (!S.ov[r]) S.ov[r] = x.a ? { a: x.a, b: x.b, m: x.m ?? 1, k: x.k || 0 } : null; S.ed = r; if (S.ov[r] && needsB(S.ov[r].a)) S.sel = S.ov[r].b; }
+    else S.ed = null;
+    if (S.mode === 'host') pushHost(); render(); return;
+  }
+  const tb = t.closest('[data-tab]'); if (tb) { S.ed = null; S.tab = tb.dataset.tab; const pl = S.plan[S.tab]; if (pl && pl.a && needsB(pl.a)) S.sel = pl.b; render(); return; }
+  const pk = t.closest('[data-pick]'); if (pk) { S.role = S.mode === 'host' && S.role === pk.dataset.pick ? null : pk.dataset.pick; S.pk = false; S.tp = null; if (S.ed === S.role) S.ed = null; if (S.mode === 'host' && S.G) save(); S.draft = null; S.act = null; pushMe(); render(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeDlg(); return; }
+  if (e.key === 'Tab' && !$('#dlg').hidden) { const f = [...$('#dlg').querySelectorAll('button,a,summary')]; if (f.length) { const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } }
+  const t = e.target; if (!t.closest || !(e.key === 'Enter' || e.key === ' ')) return;
+  const bz = t.closest('[data-b]'); if (bz) { e.preventDefault(); pickB(+bz.dataset.b); const f = document.querySelector(`#city [data-b="${bz.dataset.b}"]`); if (f) f.focus({ preventScroll: true }); return; }
+  const pin = t.closest('[data-sc]'); if (pin) { e.preventDefault(); pickScn(pin.dataset.sc, true); }
+});
+document.addEventListener('change', e => {
+  const t = e.target, role = t.dataset.role; if (!role) return; { const c = getPlan(role); if (c && c.q) { render(); return; } }
+  if (t.type === 'radio') { const old = getPlan(role) || {}; setPlan(role, { a: t.value, b: old.b ?? S.sel, m: old.m ?? 1, k: old.k ?? 0 }); }
+  else if (t.dataset.k) { const pl = getPlan(role); if (!pl) return; pl[t.dataset.k] = t.type === 'checkbox' ? (t.checked ? 1 : 0) : +t.value; if (t.dataset.k === 'b') S.sel = pl.b; }
+  if (S.mode === 'host' && role !== S.role) pushHost();
+  render();
+});
+document.addEventListener('input', e => { if (e.target.id === 'nm') S.name = e.target.value; });
+
+// ---------- início ----------
+function snap() { return { S: { scr: S.scr, mode: S.mode, name: S.name, code: S.code, role: S.role, G: S.G, scn: S.scn, sel: S.sel, tab: S.tab, layer: S.layer, plan: S.plan, draft: S.draft, au: S.au, act: S.act, tp: S.tp } }; }
+function start(d) {
+  if (d && d.S) Object.assign(S, d.S);
+  else { try { const r = JSON.parse(localStorage.getItem('surto-v6')); if (r && r.G && r.G.ci && Date.now() - r.ts < 8 * 3600e3 && r.G.ph === 'play') S.resume = r; } catch (e) {} try { const m = JSON.parse(localStorage.getItem('surto-eu')); if (m && /^[A-Z]{4}$/.test(m.code) && Date.now() - m.ts < 4 * 3600e3) S.back = { code: m.code, name: String(m.name || '').slice(0, 24), role: ROLES.some(r => r.id === m.role) ? m.role : null }; } catch (e) {} }
+  if (S.mode === 'player' && S.scr === 'game') S.scr = 'lobby';
+  render(); initRoom();
+}
+// instalação e uso sem internet
+let pede = null;
+function instala() {
+  let q = document.getElementById('inst'); const er_ = document.getElementById('errn'); if (!er_) return;
+  if (!q) { q = document.createElement('div'); q.id = 'inst'; er_.after(q); }
+  const app_ = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  q.innerHTML = app_ || !('serviceWorker' in navigator) ? '' : pede ? '<button class="b2" id="binst">Instalar o jogo neste aparelho</button><p class="note">Instalado, ele abre até sem internet, no modo de um aparelho só.</p>' : ios ? '<p class="note">Para instalar no iPhone ou iPad: toque em Compartilhar e em “Adicionar à Tela de Início”. Assim ele abre até sem internet, no modo de um aparelho só.</p>' : '';
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pede = e; if (S.scr === 'home') instala(); });
+addEventListener('appinstalled', () => { pede = null; if (S.scr === 'home') instala(); });
+document.addEventListener('click', async e => { if (e.target.id !== 'binst' || !pede) return; const p = pede; pede = null; p.prompt(); try { await p.userChoice; } catch (x) {} instala(); });
+addEventListener('online', () => { if (S.rs === 'no' && S.scr === 'home') { S.rs = 'wait'; render(); initRoom(); } });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(g => { // versão nova só entra na página inicial, nunca no meio da partida
+  const pronta = () => { if (g.waiting && navigator.serviceWorker.controller && S.scr === 'home' && !S.name) { navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); g.waiting.postMessage('troca'); } };
+  pronta(); g.addEventListener('updatefound', () => { const n = g.installing; if (n) n.addEventListener('statechange', () => { if (n.state === 'installed') pronta(); }); });
+}).catch(() => {});
+start({});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  // O nome vira parte do endereço: https://surto-na-cidade.SUA-CONTA.workers.dev
+  "name": "surto-na-cidade",
+  "main": "cloudflare.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./jogo" },
+  "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }]
+}

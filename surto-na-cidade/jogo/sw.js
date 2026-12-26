@@ -1,0 +1,10 @@
+/* Guarda o jogo no aparelho para abrir sem internet. As salas continuam precisando de rede. */
+const V = 'surto-416454fb1f', LISTA = ["./", "a/agu.webp", "a/bancada.webp", "a/bichos.webp", "a/bn_bg.webp", "a/capa.webp", "a/cartas.webp", "a/fg.webp", "a/fk.webp", "a/fp.webp", "a/fr.webp", "a/fundo.webp", "a/fy.webp", "a/gente.webp", "a/grenze.woff2", "a/icone-180.png", "a/icone-192.png", "a/icone-512.png", "a/lg_cal.webp", "a/lg_mao.webp", "a/lg_ver.webp", "a/mapa.webp", "a/patrick.woff2", "a/povo.webp", "a/pp.webp", "a/py.webp", "a/rd_d.webp", "a/rd_mesa.webp", "a/rd_n.webp", "a/rd_pos.webp", "a/rd_t.webp", "a/varal.webp", "a/wash.webp", "art.js", "bench.js", "cities.js", "config.js", "engine.js", "equipe.js", "ink.js", "manifest.webmanifest", "manual-cidade.webp", "manual-combinado.webp", "manual-equipe.webp", "manual-lamina.webp", "manual-laudo.webp", "manual-pais.webp", "manual-preparo.webp", "manual-roda.webp", "manual-varal.webp", "manual.js", "roda.js", "salas.js", "world.js"];
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(LISTA.map(u => new Request(u, { cache: 'no-cache' }))))));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('surto-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('message', e => { if (e.data === 'troca') self.skipWaiting(); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/api/')) return;
+  if (u.pathname.endsWith('/config.js')) { e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(k => k.put('config.js', c)); } return r; }).catch(() => caches.match('config.js'))); return; }
+  e.respondWith(caches.open(V).then(c => c.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+});

@@ -1,0 +1,10 @@
+{
+  "name": "surto-na-cidade",
+  "version": "2.0.0",
+  "description": "RPG cooperativo de parasitologia para graduação",
+  "private": true,
+  "type": "module",
+  "main": "servidor.js",
+  "scripts": { "start": "node servidor.js" },
+  "engines": { "node": ">=18" }
+}
