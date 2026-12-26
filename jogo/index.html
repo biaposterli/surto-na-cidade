@@ -820,11 +820,19 @@ function manual() {
   if (!document.getElementById('mncss')) { const st = document.createElement('style'); st.id = 'mncss'; st.textContent = MANUAL.css; document.head.append(st); }
   openDlg('<button class="x mx" data-do="close" aria-label="Fechar o manual">×</button>' + MANUAL.html(ART, E), true);
 }
+// no celular de quem joga: o resultado do exame sai do estado público, que já chegou com o mês novo
+function foundTx(P, q, A, m) {
+  const b = P.B[q[2]], z = A.nb ? '' : shortN(nmOf(P, q[2])); if (!b || !q[3] || !z) return A.n + (z ? ' em ' + z : '');
+  if (A.id === 'cop') { const f = SP.filter(s => b.m[s.id] && b.m[s.id][1] === m); if (f.length) return z + ' · ' + MET[b.m[f[0].id][2]].n + ': ' + f.map(s => s.sh + ' ' + N(b.m[s.id][0]) + '%').join(', '); }
+  if (A.id === 'sol' && b.S != null) return z + ': ovos ou larvas em ' + N(b.S) + '% das amostras de areia.';
+  if (A.id === 'cfe' && b.D != null) return z + ': ' + N(b.D) + '% dos cães com parasitos intestinais.';
+  return A.n + ' em ' + z;
+}
 function chronicle(P, prev, still) {
   const m = P.t - 1, last = S.G ? S.G.last : [];
   const rows = (P.rp || []).map((q, i) => {
     const r = ROLES[q[0]], A = ACT[q[1]]; if (!r || !A) return '';
-    const L = last[i], tx = L && L.msg ? L.msg.replace(/Zona [^·:,]+ · /g, '') : A.n + (A.nb ? '' : ' em ' + shortN(nmOf(P, q[2]))), d = q[4];
+    const L = last[i], tx = L && L.msg ? L.msg.replace(/Zona [^·:,]+ · /g, '') : foundTx(P, q, A, m), d = q[4];
     const face = d ? ART.die(d) : `<span class="seal${q[3] ? ' y' : ''}">${q[3] ? 'feito' : L && L.why === 'moedas' ? 'sem moedas' : 'barrado'}</span>`;
     return `<li class="${q[3] ? '' : 'f'}" style="animation-delay:${.15 + i * .4}s;--dc:${RC[r.id]}">${pt(r.id)}<div><b>${A.n}</b><span class="tx">${esc(tx)}</span>${d ? `<em class="${d <= 5 ? 'lo' : ''}">${q[5] ? A.id === 'cop' ? 'Feito na bancada. ' : 'Feito na roda. ' : ''}${DTX(d, A.id === 'cop')}</em>` : ''}</div>${face}</li>`;
   }).join('');
